@@ -1,0 +1,72 @@
+{
+  "app": {
+    "name": "WASTE",
+    "tagline": "Know your waste. Control your cost. Maximize your profit.",
+    "restaurant": "Juthoor"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "inventory": "Inventory",
+    "waste": "Waste log",
+    "consumption": "Consumption",
+    "insights": "Alerts & recommendations",
+    "forecast": "Demand forecast",
+    "purchasing": "Purchasing",
+    "advisor": "AI Advisor",
+    "simulator": "What-If Simulator",
+    "menu": "Menu & recipes",
+    "kitchen": "Log waste",
+    "scale": "Scale",
+    "expiring": "Expiring soon",
+    "settings": "Settings",
+    "more": "More",
+    "groups": {
+      "overview": "Overview",
+      "operations": "Operations",
+      "intelligence": "Intelligence",
+      "setup": "Setup"
+    }
+  },
+  "role": {
+    "label": "Role",
+    "manager": "Manager",
+    "kitchen": "Kitchen"
+  },
+  "lang": {
+    "switch": "العربية",
+    "switchShort": "ع",
+    "label": "Language"
+  },
+  "api": {
+    "mock": "Mock data",
+    "live": "Live",
+    "modeHint": "Data source"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "error": "Something went wrong",
+    "empty": "No data yet",
+    "comingSoon": "In progress",
+    "comingSoonBody": "This page is part of task {{task}} in the plan.",
+    "openMenu": "Open menu",
+    "close": "Close",
+    "period": "Period",
+    "today": "Today",
+    "items": "{{count}} items"
+  },
+  "units": {
+    "kg": "kg",
+    "l": "L",
+    "pcs": "pcs"
+  },
+  "setup": {
+    "title": "System check",
+    "body": "Phase 0: the shell is ready. This card confirms the UI can talk to the API.",
+    "health": "API status",
+    "dataRange": "Data range",
+    "menu": "Menu sections",
+    "ok": "Up",
+    "down": "Down"
+  }
+}
