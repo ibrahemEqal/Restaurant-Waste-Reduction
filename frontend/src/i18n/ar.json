@@ -1,0 +1,72 @@
+{
+  "app": {
+    "name": "WASTE",
+    "tagline": "اعرف هدرك. تحكّم بتكلفتك. ضاعف ربحك.",
+    "restaurant": "جذور"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "inventory": "المخزون",
+    "waste": "سجل الهدر",
+    "consumption": "الاستهلاك",
+    "insights": "التنبيهات والتوصيات",
+    "forecast": "التنبؤ بالطلب",
+    "purchasing": "المشتريات",
+    "advisor": "المساعد الذكي",
+    "simulator": "محاكي القرارات",
+    "menu": "المنيو والوصفات",
+    "kitchen": "تسجيل هدر",
+    "scale": "الميزان",
+    "expiring": "قرب انتهاء الصلاحية",
+    "settings": "الإعدادات",
+    "more": "المزيد",
+    "groups": {
+      "overview": "نظرة عامة",
+      "operations": "التشغيل",
+      "intelligence": "الذكاء",
+      "setup": "الإعداد"
+    }
+  },
+  "role": {
+    "label": "الدور",
+    "manager": "مدير",
+    "kitchen": "مطبخ"
+  },
+  "lang": {
+    "switch": "English",
+    "switchShort": "EN",
+    "label": "اللغة"
+  },
+  "api": {
+    "mock": "بيانات تجريبية",
+    "live": "مباشر",
+    "modeHint": "مصدر البيانات"
+  },
+  "common": {
+    "loading": "جاري التحميل…",
+    "retry": "حاول مرة ثانية",
+    "error": "صار خطأ",
+    "empty": "ما في بيانات لهلأ",
+    "comingSoon": "قيد البناء",
+    "comingSoonBody": "هاي الصفحة جزء من المهمة {{task}} بالخطة.",
+    "openMenu": "افتح القائمة",
+    "close": "إغلاق",
+    "period": "الفترة",
+    "today": "اليوم",
+    "items": "{{count}} صنف"
+  },
+  "units": {
+    "kg": "كغ",
+    "l": "لتر",
+    "pcs": "قطعة"
+  },
+  "setup": {
+    "title": "فحص النظام",
+    "body": "المرحلة 0: الهيكل جاهز. هاي البطاقة بتأكد إنه الواجهة بتحكي مع الـAPI.",
+    "health": "حالة الـAPI",
+    "dataRange": "فترة البيانات",
+    "menu": "أقسام المنيو",
+    "ok": "شغّال",
+    "down": "مش شغّال"
+  }
+}

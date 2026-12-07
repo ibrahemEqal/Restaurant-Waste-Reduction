@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Design tokens: docs/DESIGN_SYSTEM.md */
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+
+  /* Brand green (logo #164432) */
+  --color-brand-950: #0b241a;
+  --color-brand-900: #0f3326;
+  --color-brand-800: #164432;
+  --color-brand-700: #1f5a43;
+  --color-brand-600: #2a7357;
+  --color-brand-100: #ddeae2;
+  --color-brand-50: #eff5f1;
+
+  /* Cream (logo #D8C69C) */
+  --color-cream-600: #b89b5e;
+  --color-cream-500: #d8c69c;
+  --color-cream-300: #e8dcbf;
+  --color-cream-100: #f5efe1;
+  --color-cream-50: #faf7f0;
+
+  /* Neutral */
+  --color-ink: #1c2420;
+  --color-muted: #5b6660;
+  --color-line: #e2ddd0;
+  --color-surface: #ffffff;
+
+  /* Semantic */
+  --color-success: #2e7d4f;
+  --color-warning: #c98a1b;
+  --color-danger: #b3261e;
+  --color-info: #2d6a8e;
+
+  /* Chart palette, in order */
+  --color-chart-1: #164432;
+  --color-chart-2: #c0603b;
+  --color-chart-3: #b89b5e;
+  --color-chart-4: #4f7ca8;
+  --color-chart-5: #7a8b3a;
+  --color-chart-6: #7d4e6e;
+  --color-chart-7: #8c8c8c;
+
+  --radius-control: 8px;
+  --radius-card: 14px;
+  --radius-hero: 20px;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream-50);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[lang="ar"] body {
+    line-height: 1.7;
+  }
+  html[lang="en"] body {
+    line-height: 1.5;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
