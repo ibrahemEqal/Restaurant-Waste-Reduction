@@ -49,7 +49,7 @@ export class MockError extends Error {
   }
 }
 
-function validation(message: string, ar: string, en: string, details?: Record<string, unknown>): MockError {
+export function validation(message: string, ar: string, en: string, details?: Record<string, unknown>): MockError {
   return new MockError(422, { error: { code: 'validation_error', message, message_localized: { ar, en }, details } })
 }
 
@@ -69,7 +69,7 @@ export const STAGES: Record<WasteStage, LocalizedText> = {
   service: { ar: 'التقديم', en: 'Service' },
 }
 const SOURCES: ReadonlySet<WasteSource> = new Set(['manual', 'nlp', 'voice', 'iot', 'seed', 'import'])
-const WEEKDAYS: LocalizedText[] = [
+export const WEEKDAYS: LocalizedText[] = [
   { ar: 'الأحد', en: 'Sunday' },
   { ar: 'الاثنين', en: 'Monday' },
   { ar: 'الثلاثاء', en: 'Tuesday' },
@@ -98,9 +98,9 @@ function previousOf(p: Period): Period {
   return { from: addDays(p.from, -length), to: addDays(p.from, -1) }
 }
 
-const inPeriod = (date: string, p: Period) => date >= p.from && date <= p.to
-const wasteIn = (p: Period) => db.state.waste.filter((w) => inPeriod(w.logged_at.slice(0, 10), p))
-const daysIn = (p: Period) => db.state.days.filter((d) => inPeriod(d.date, p))
+export const inPeriod = (date: string, p: Period) => date >= p.from && date <= p.to
+export const wasteIn = (p: Period) => db.state.waste.filter((w) => inPeriod(w.logged_at.slice(0, 10), p))
+export const daysIn = (p: Period) => db.state.days.filter((d) => inPeriod(d.date, p))
 const dataStart = () => addDays(db.state.today, -HISTORY_DAYS)
 
 // ---------- overview ----------
@@ -132,11 +132,13 @@ function totals(p: Period, invValue: number): Totals {
     // Mock simplification: average inventory value ≈ today's value.
     inventory_turnover: invValue ? round2(actual / invValue) : 0,
     forecast_accuracy: 0.86,
-    estimated_savings: round2(
-      recs.filter((r) => r.status === 'pending' || r.status === 'accepted').reduce((s, r) => s + r.expected_monthly_saving, 0),
-    ),
+    // Expected savings of every live recommendation that has no measured result yet.
+    estimated_savings: round2(recs.filter((r) => r.status !== 'rejected' && !r.result).reduce((s, r) => s + r.expected_monthly_saving, 0)),
+    // A period ending yesterday still counts results measured today, so a new measurement shows at once.
     realized_savings: round2(
-      recs.filter((r) => r.result && inPeriod(r.result.measured_at.slice(0, 10), p)).reduce((s, r) => s + (r.result?.actual_monthly_saving ?? 0), 0),
+      recs
+        .filter((r) => r.result && inPeriod(r.result.measured_at.slice(0, 10), { from: p.from, to: p.to >= addDays(db.state.today, -1) ? db.state.today : p.to }))
+        .reduce((s, r) => s + (r.result?.actual_monthly_saving ?? 0), 0),
     ),
   }
 }
@@ -175,8 +177,8 @@ export function overview(p: Period): Overview {
       qty: r.qty ?? 0,
       share: r.share,
     })),
-    // S1 mozzarella, S3 ravioli, S4 arugula. Full anomaly fixtures land with FE-2.2.
-    open_anomalies: 3,
+    // Filled in by the handler from the anomaly list (S1, S3, S4).
+    open_anomalies: 0,
     pending_recommendations: db.state.recommendations.filter((r) => r.status === 'pending').length,
   }
 }
@@ -289,7 +291,7 @@ function batchView(b: MockBatch): Batch {
   }
 }
 
-const fefo = (ingId: number) =>
+export const fefo = (ingId: number) =>
   db.state.batches.filter((b) => b.ingredient_id === ingId && b.qty_remaining > 0).sort((a, b) => a.expires_at.localeCompare(b.expires_at))
 
 export function inventory(status?: StockStatus): InventoryItem[] {

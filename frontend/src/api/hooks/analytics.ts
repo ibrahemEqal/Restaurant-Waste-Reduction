@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '../client'
-import type { BreakdownBy, Overview, Period, WasteBreakdown, WasteTrend } from '../types'
+import type { BreakdownBy, Consumption, ConsumptionDetail, Overview, Period, WasteBreakdown, WasteTrend } from '../types'
 
 export function useOverview(period: Period) {
   return useQuery({
@@ -23,5 +23,21 @@ export function useWasteTrend(period: Period, interval: 'day' | 'week') {
     queryKey: ['waste-trend', period.from, period.to, interval],
     queryFn: ({ signal }) => api<WasteTrend>('/analytics/waste-trend', { signal, query: { ...period, interval } }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useConsumption(period: Period) {
+  return useQuery({
+    queryKey: ['consumption', period.from, period.to],
+    queryFn: ({ signal }) => api<Consumption>('/analytics/consumption', { signal, query: period }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useConsumptionDetail(ingredientId: number | null, period: Period) {
+  return useQuery({
+    queryKey: ['consumption', 'detail', ingredientId, period.from, period.to],
+    queryFn: ({ signal }) => api<ConsumptionDetail>(`/analytics/consumption/${ingredientId}`, { signal, query: period }),
+    enabled: ingredientId !== null,
   })
 }

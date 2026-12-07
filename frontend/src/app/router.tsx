@@ -7,6 +7,11 @@ import { allNavItems } from './nav'
 const pages: Record<string, RouteObject['lazy']> = {
   '/inventory': () => import('@/features/inventory/InventoryPage').then((m) => ({ Component: m.InventoryPage })),
   '/waste': () => import('@/features/waste/WastePage').then((m) => ({ Component: m.WastePage })),
+  '/consumption': () => import('@/features/consumption/ConsumptionPage').then((m) => ({ Component: m.ConsumptionPage })),
+  '/insights': () => import('@/features/insights/InsightsPage').then((m) => ({ Component: m.InsightsPage })),
+  '/forecast': () => import('@/features/forecast/ForecastPage').then((m) => ({ Component: m.ForecastPage })),
+  '/purchasing': () => import('@/features/purchasing/PurchasingPage').then((m) => ({ Component: m.PurchasingPage })),
+  '/simulator': () => import('@/features/simulator/SimulatorPage').then((m) => ({ Component: m.SimulatorPage })),
 }
 
 // Pages not built yet render a placeholder naming their plan task.
