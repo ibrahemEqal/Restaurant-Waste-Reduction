@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw'
-import type { ApiError, Health, MenuCategory, Settings, StockStatus, WasteCreate } from '@/api/types'
+import type { ApiError, Health, MenuCategory, Settings, SimulateRequest, StockStatus, WasteCreate } from '@/api/types'
 import {
   breakdown,
   createWaste,
@@ -14,6 +14,21 @@ import {
   wasteList,
 } from './engine'
 import { addDays, db, HISTORY_DAYS, resetState } from './fixtures/history'
+import {
+  anomalies,
+  consumption,
+  consumptionDetail,
+  demandForecast,
+  forecastAccuracy,
+  forecastStart,
+  ingredientForecast,
+  measureRecommendation,
+  openAnomalyCount,
+  purchasing,
+  simulate,
+  updateAnomaly,
+  updateRecommendation,
+} from './intelligence'
 import { ingredients, menuCategories, menuItems, restaurant } from './fixtures/seed'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
@@ -115,7 +130,9 @@ export const handlers = [
   }),
 
   // ---------- 7. Analytics ----------
-  http.get(route('/analytics/overview'), ({ request }) => respond(() => overview(periodFrom(query(request))), 200, 350)),
+  http.get(route('/analytics/overview'), ({ request }) =>
+    respond(() => ({ ...overview(periodFrom(query(request))), open_anomalies: openAnomalyCount() }), 200, 350),
+  ),
 
   http.get(route('/analytics/waste-breakdown'), ({ request }) =>
     respond(() => breakdown(periodFrom(query(request)), parseBreakdownBy(query(request).get('by')))),
@@ -124,6 +141,72 @@ export const handlers = [
   http.get(route('/analytics/waste-trend'), ({ request }) =>
     respond(() => trend(periodFrom(query(request)), query(request).get('interval') === 'week' ? 'week' : 'day')),
   ),
+
+  http.get(route('/analytics/consumption'), ({ request }) => respond(() => consumption(periodFrom(query(request))), 200, 400)),
+
+  http.get(route('/analytics/consumption/:id'), ({ request, params }) =>
+    respond(() => consumptionDetail(Number(params.id), periodFrom(query(request)))),
+  ),
+
+  // ---------- 8. Anomalies ----------
+  http.get(route('/anomalies'), ({ request }) =>
+    respond(() => {
+      const q = query(request)
+      const items = anomalies().filter((a) => (!q.get('status') || a.status === q.get('status')) && (!q.get('severity') || a.severity === q.get('severity')))
+      return { items, total: items.length }
+    }),
+  ),
+
+  http.get(route('/anomalies/:id'), ({ params }) => {
+    const item = anomalies().find((a) => a.id === Number(params.id))
+    return item ? HttpResponse.json(item) : notFound(`Anomaly ${String(params.id)} not found`)
+  }),
+
+  http.patch(route('/anomalies/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown }
+    return respond(() => updateAnomaly(Number(params.id), body.status))
+  }),
+
+  http.post(route('/anomalies/run'), () => respond(() => ({ created: 0, updated: anomalies().length }), 200, 800)),
+
+  // ---------- 9. Forecast & purchasing ----------
+  http.get(route('/forecast/demand'), ({ request }) =>
+    respond(() => demandForecast(forecastStart(query(request).get('start')), Math.min(Number(query(request).get('days') ?? 7) || 7, 14)), 200, 400),
+  ),
+
+  http.get(route('/forecast/ingredients'), ({ request }) =>
+    respond(() => ingredientForecast(forecastStart(query(request).get('start')), Math.min(Number(query(request).get('days') ?? 7) || 7, 14))),
+  ),
+
+  http.get(route('/forecast/accuracy'), ({ request }) =>
+    respond(() => forecastAccuracy(Math.min(Number(query(request).get('days') ?? 14) || 14, 60))),
+  ),
+
+  http.get(route('/recommendations/purchasing'), ({ request }) =>
+    respond(() => purchasing(Math.min(Math.max(Number(query(request).get('days') ?? 3) || 3, 1), 14)), 200, 400),
+  ),
+
+  // ---------- 10. Recommendations ----------
+  http.get(route('/recommendations'), ({ request }) =>
+    respond(() => {
+      const status = query(request).get('status')
+      const items = db.state.recommendations.filter((r) => !status || r.status === status)
+      return { items, total: items.length }
+    }),
+  ),
+
+  http.patch(route('/recommendations/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown }
+    return respond(() => updateRecommendation(Number(params.id), body.status))
+  }),
+
+  http.post(route('/recommendations/:id/measure'), ({ params }) => respond(() => measureRecommendation(Number(params.id)), 200, 700)),
+
+  // ---------- 11. Simulator ----------
+  http.post(route('/simulate'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<SimulateRequest>
+    return respond(() => simulate(body), 200, 500)
+  }),
 
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error

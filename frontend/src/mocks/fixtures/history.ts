@@ -50,7 +50,7 @@ export const round2 = (n: number) => Math.round(n * 100) / 100
 const round3 = (n: number) => Math.round(n * 1000) / 1000
 
 // ---------- deterministic randomness ----------
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed
   return () => {
     a = (a + 0x6d2b79f5) | 0
@@ -85,6 +85,8 @@ export type DaySales = {
   theoretical_cost: number
   /** Stock that left without a sale or a waste entry (S1 + counting noise), in ₪. */
   unexplained_cost: number
+  /** The same per ingredient, in its base unit (what daily counts show beyond recipes and waste). */
+  unexplained: Map<number, number>
 }
 
 export type MockBatch = {
@@ -127,7 +129,7 @@ export function averageUsage(days: DaySales[], ingId: number): number {
 }
 
 // Sun … Sat. Thursday includes its busier evening (§9: Thu 1.10, evening 1.20).
-const DOW_FACTOR = [1, 1, 1, 1, 1.15, 1.35, 1.3]
+export const DOW_FACTOR = [1, 1, 1, 1, 1.15, 1.35, 1.3]
 const isWeekday = (dow: number) => dow <= 4
 
 function buildSales(rng: Rng, today: string): DaySales[] {
@@ -147,7 +149,7 @@ function buildSales(rng: Rng, today: string): DaySales[] {
       theoretical += u * m.food_cost
       if (FOOD_CATEGORIES.has(m.category)) meals += u
     })
-    return { date, dow, units, revenue: round2(revenue), meals, theoretical_cost: round2(theoretical), unexplained_cost: 0 }
+    return { date, dow, units, revenue: round2(revenue), meals, theoretical_cost: round2(theoretical), unexplained_cost: 0, unexplained: new Map<number, number>() }
   })
 }
 
@@ -216,7 +218,7 @@ function buildWaste(rng: Rng, days: DaySales[], today: string) {
       const parts = intBetween(rng, 2, 3)
       for (let p = 0; p < parts; p++) log(day.date, intBetween(rng, 19, 22), id.mozzarella, logged / parts, 'portioning_error', 'service')
       const mozzCost = ingredientById.get(id.mozzarella)?.unit_cost ?? 0
-      day.unexplained_cost += (extra - logged) * mozzCost
+      day.unexplained.set(id.mozzarella, extra - logged)
       s1MonthlyExtra += extra * mozzCost
     }
 
@@ -246,8 +248,14 @@ function buildWaste(rng: Rng, days: DaySales[], today: string) {
       for (const line of pick?.m.recipe.slice(0, 2) ?? []) log(day.date, hour, line.ingredient.id, line.qty, 'customer_return', 'service')
     }
 
-    // Counting noise: a little stock always goes unaccounted.
-    day.unexplained_cost = round2(day.unexplained_cost + day.theoretical_cost * uniform(rng, 0.004, 0.012))
+    // Counting noise: daily counts drift a little from recipes (slightly more often short than over).
+    for (const ing of ingredients) {
+      const usage = used(ing.id)
+      if (usage > 0) day.unexplained.set(ing.id, (day.unexplained.get(ing.id) ?? 0) + usage * uniform(rng, -0.015, 0.03))
+    }
+    day.unexplained_cost = round2(
+      [...day.unexplained.entries()].reduce((sum, [ingId, qty]) => sum + qty * (ingredientById.get(ingId)?.unit_cost ?? 0), 0),
+    )
   }
 
   // S5 — the last 7 days are ~18% worse than the 7 before; mozzarella (≈ ₪430) is the biggest contributor.
