@@ -36,6 +36,10 @@ const UNIT_LABEL: Record<Lang, Record<Unit, string>> = {
   en: { kg: 'kg', l: 'L', pcs: 'pcs' },
 }
 
+export function unitLabel(unit: Unit, lang: Lang): string {
+  return UNIT_LABEL[lang][unit]
+}
+
 export function formatQty(value: number, unit: Unit, lang: Lang): string {
   const digits = unit === 'pcs' ? 0 : value < 10 ? 2 : 1
   return `${formatNumber(value, lang, digits)} ${UNIT_LABEL[lang][unit]}`

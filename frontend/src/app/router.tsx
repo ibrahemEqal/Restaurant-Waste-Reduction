@@ -1,18 +1,29 @@
-import { createBrowserRouter } from 'react-router'
-import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { PlaceholderPage } from '@/features/placeholder/PlaceholderPage'
 import { AppShell } from './layout/AppShell'
 import { allNavItems } from './nav'
 
+// Built pages load on demand so charts and forms stay out of the first download.
+const pages: Record<string, RouteObject['lazy']> = {
+  '/inventory': () => import('@/features/inventory/InventoryPage').then((m) => ({ Component: m.InventoryPage })),
+  '/waste': () => import('@/features/waste/WastePage').then((m) => ({ Component: m.WastePage })),
+}
+
 // Pages not built yet render a placeholder naming their plan task.
-const placeholderRoutes = allNavItems
+const pageRoutes: RouteObject[] = allNavItems
   .filter((item, i, all) => item.path !== '/' && all.findIndex((x) => x.path === item.path) === i)
-  .map((item) => ({ path: item.path.slice(1), element: <PlaceholderPage item={item} /> }))
+  .map((item) => {
+    const lazy = pages[item.path]
+    return lazy ? { path: item.path.slice(1), lazy } : { path: item.path.slice(1), element: <PlaceholderPage item={item} /> }
+  })
 
 export const router = createBrowserRouter([
   {
     path: '/',
     Component: AppShell,
-    children: [{ index: true, Component: DashboardPage }, ...placeholderRoutes],
+    children: [
+      { index: true, lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
+      ...pageRoutes,
+    ],
   },
 ])
