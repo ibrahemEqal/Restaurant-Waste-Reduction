@@ -1,5 +1,5 @@
 import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
+import { initReactI18next, useTranslation } from 'react-i18next'
 import ar from './ar.json'
 import en from './en.json'
 
@@ -36,6 +36,12 @@ i18n.on('languageChanged', (lng) => {
 
 export function currentLang(): Lang {
   return i18n.language === 'en' ? 'en' : 'ar'
+}
+
+/** Current language that re-renders the component when it changes. */
+export function useLang(): Lang {
+  const { i18n: instance } = useTranslation()
+  return instance.language === 'en' ? 'en' : 'ar'
 }
 
 export default i18n
