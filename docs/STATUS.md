@@ -20,13 +20,16 @@ Contract version: **1.1.0**
 ## FE — Yousef
 
 **Done**
-- 
+- FE-0.1 → FE-0.5 (Mon 7 Dec): Vite 8 + React 19 + TS strict + Tailwind v4 scaffold, brand theme, i18n ar/en with RTL/LTR switch, manager shell (sidebar + mobile drawer) and kitchen shell (bottom tabs), routes for every page (placeholders), role switch, `api/client.ts` + `types.ts` (contract 1.1.0), MSW mocks for `/health`, `/settings`, `/demo/reset`, `/ingredients`, `/menu-categories`, `/menu-items`, `/menu-items/{id}`. Dashboard shows a Phase 0 system-check card. lint + typecheck + build pass; checked at 375 px and desktop.
 
 **In progress / Next**
-- FE-0.1 → FE-0.5
+- FE-1.1 Dashboard KPIs → FE-1.5 mock fixtures for Phase 1 endpoints
 
 **Changed** (things BE must know)
-- 
+- FE reads `data/seed/*.json` through the Vite alias `@seed`, so please keep those files' shape stable (or note changes here).
+- FE sends `Accept-Language: ar|en` on every request and shows `error.message_localized[lang]` when present.
+- Unmocked endpoints answer 501 in mock mode; in live mode FE calls `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`): please allow CORS from `http://localhost:5173`.
+- Stack notes: MSW is v3 (its option is `onUnhandledFrame`, not `onUnhandledRequest` as `PLAN.md` line 131 says); lint is oxlint, not ESLint; shadcn-style components are hand-written in `src/components/ui/`.
 
 **Requests for BE**
 - 
