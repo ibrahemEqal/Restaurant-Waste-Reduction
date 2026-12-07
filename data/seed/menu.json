@@ -1,0 +1,2972 @@
+{
+  "restaurant": {
+    "name": {
+      "ar": "جذور",
+      "en": "Juthoor Café & Pizzeria"
+    },
+    "currency": "ILS",
+    "timezone": "Asia/Hebron",
+    "source": "https://juzoor-menu.netlify.app (menu as of 2026-12-07)"
+  },
+  "categories": [
+    {
+      "key": "pizza",
+      "name": {
+        "ar": "البيتزا",
+        "en": "Pizza"
+      },
+      "weekday_demand": 45,
+      "daypart": "lunch_dinner"
+    },
+    {
+      "key": "pasta",
+      "name": {
+        "ar": "الباستا",
+        "en": "Pasta"
+      },
+      "weekday_demand": 16,
+      "daypart": "lunch_dinner"
+    },
+    {
+      "key": "manakish",
+      "name": {
+        "ar": "مناقيش",
+        "en": "Manakish"
+      },
+      "weekday_demand": 30,
+      "daypart": "morning"
+    },
+    {
+      "key": "focaccia",
+      "name": {
+        "ar": "فوكاتشا",
+        "en": "Focaccia"
+      },
+      "weekday_demand": 14,
+      "daypart": "morning"
+    },
+    {
+      "key": "salad",
+      "name": {
+        "ar": "السلطات",
+        "en": "Salads"
+      },
+      "weekday_demand": 15,
+      "daypart": "lunch_dinner"
+    },
+    {
+      "key": "calzone",
+      "name": {
+        "ar": "كلزوني",
+        "en": "Calzone"
+      },
+      "weekday_demand": 15,
+      "daypart": "lunch_dinner"
+    },
+    {
+      "key": "appetizer",
+      "name": {
+        "ar": "المقبلات",
+        "en": "Appetizers"
+      },
+      "weekday_demand": 12,
+      "daypart": "evening"
+    },
+    {
+      "key": "hot_drink",
+      "name": {
+        "ar": "مشروبات ساخنة",
+        "en": "Hot drinks"
+      },
+      "weekday_demand": 120,
+      "daypart": "all_day"
+    },
+    {
+      "key": "cold_drink",
+      "name": {
+        "ar": "مشروبات باردة",
+        "en": "Cold drinks"
+      },
+      "weekday_demand": 45,
+      "daypart": "afternoon_evening"
+    },
+    {
+      "key": "iced_coffee",
+      "name": {
+        "ar": "قهوة مثلجة",
+        "en": "Iced coffee"
+      },
+      "weekday_demand": 35,
+      "daypart": "afternoon_evening"
+    },
+    {
+      "key": "mojito",
+      "name": {
+        "ar": "موهيتو",
+        "en": "Mojito"
+      },
+      "weekday_demand": 30,
+      "daypart": "evening"
+    },
+    {
+      "key": "milkshake",
+      "name": {
+        "ar": "ميلك شيك",
+        "en": "Milkshake"
+      },
+      "weekday_demand": 14,
+      "daypart": "afternoon_evening"
+    },
+    {
+      "key": "smoothie",
+      "name": {
+        "ar": "سموذي",
+        "en": "Smoothie"
+      },
+      "weekday_demand": 14,
+      "daypart": "afternoon_evening"
+    },
+    {
+      "key": "hookah",
+      "name": {
+        "ar": "أراجيل",
+        "en": "Hookah"
+      },
+      "weekday_demand": 35,
+      "daypart": "evening"
+    },
+    {
+      "key": "dessert",
+      "name": {
+        "ar": "حلويات",
+        "en": "Desserts"
+      },
+      "weekday_demand": 6,
+      "daypart": "evening"
+    },
+    {
+      "key": "main",
+      "name": {
+        "ar": "أطباق رئيسية",
+        "en": "Main dishes"
+      },
+      "weekday_demand": 0,
+      "daypart": null
+    },
+    {
+      "key": "breakfast",
+      "name": {
+        "ar": "الفطور",
+        "en": "Breakfast"
+      },
+      "weekday_demand": 0,
+      "daypart": null
+    },
+    {
+      "key": "sandwich",
+      "name": {
+        "ar": "ساندويشات",
+        "en": "Sandwiches"
+      },
+      "weekday_demand": 0,
+      "daypart": null
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": {
+        "ar": "بيتزا جذور",
+        "en": "Juthoor Pizza"
+      },
+      "category": "pizza",
+      "price": 35.0,
+      "is_prepped": true,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.16
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.02
+        },
+        {
+          "ingredient_id": 25,
+          "ingredient_key": "green_zaatar",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 11.36,
+      "food_cost_pct": 0.325
+    },
+    {
+      "id": 2,
+      "name": {
+        "ar": "بيتزا مارجاريتا",
+        "en": "Margherita Pizza"
+      },
+      "category": "pizza",
+      "price": 30.0,
+      "is_prepped": true,
+      "popularity": 1.6,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.18
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 10.39,
+      "food_cost_pct": 0.346
+    },
+    {
+      "id": 3,
+      "name": {
+        "ar": "بيتزا الفريدو مشروم",
+        "en": "Alfredo Mushroom Pizza"
+      },
+      "category": "pizza",
+      "price": 40.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 8,
+          "ingredient_key": "cooking_cream",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 12.26,
+      "food_cost_pct": 0.306
+    },
+    {
+      "id": 4,
+      "name": {
+        "ar": "بيتزا سلامي",
+        "en": "Salami Pizza"
+      },
+      "category": "pizza",
+      "price": 35.0,
+      "is_prepped": true,
+      "popularity": 1.1,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.16
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 12,
+          "ingredient_key": "salami",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 13.28,
+      "food_cost_pct": 0.379
+    },
+    {
+      "id": 5,
+      "name": {
+        "ar": "بيتزا خضار",
+        "en": "Vegetable Pizza"
+      },
+      "category": "pizza",
+      "price": 33.0,
+      "is_prepped": true,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 11.36,
+      "food_cost_pct": 0.344
+    },
+    {
+      "id": 6,
+      "name": {
+        "ar": "بيتزا صقليه",
+        "en": "Sicilian Pizza"
+      },
+      "category": "pizza",
+      "price": 37.0,
+      "is_prepped": true,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 10.69,
+      "food_cost_pct": 0.289
+    },
+    {
+      "id": 7,
+      "name": {
+        "ar": "بيتزا اجبان",
+        "en": "Cheese Pizza"
+      },
+      "category": "pizza",
+      "price": 42.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.14
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 5,
+          "ingredient_key": "feta",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 11.92,
+      "food_cost_pct": 0.284
+    },
+    {
+      "id": 8,
+      "name": {
+        "ar": "بيتزا ترافل",
+        "en": "Truffle Pizza"
+      },
+      "category": "pizza",
+      "price": 40.0,
+      "is_prepped": true,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 8,
+          "ingredient_key": "cooking_cream",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 18,
+          "ingredient_key": "truffle",
+          "qty": 0.008
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 14.02,
+      "food_cost_pct": 0.35
+    },
+    {
+      "id": 9,
+      "name": {
+        "ar": "لينغويني باستا",
+        "en": "Linguine Pasta"
+      },
+      "category": "pasta",
+      "price": 35.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 30,
+          "ingredient_key": "linguine",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 5.0,
+      "food_cost_pct": 0.143
+    },
+    {
+      "id": 10,
+      "name": {
+        "ar": "جراتان رافيولي",
+        "en": "Ravioli Gratin"
+      },
+      "category": "pasta",
+      "price": 40.0,
+      "is_prepped": true,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 32,
+          "ingredient_key": "ravioli",
+          "qty": 0.22
+        },
+        {
+          "ingredient_id": 8,
+          "ingredient_key": "cooking_cream",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.015
+        }
+      ],
+      "food_cost": 15.38,
+      "food_cost_pct": 0.385
+    },
+    {
+      "id": 11,
+      "name": {
+        "ar": "بنا بالبيستو",
+        "en": "Pesto Penne"
+      },
+      "category": "pasta",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 31,
+          "ingredient_key": "penne",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 14,
+          "ingredient_key": "pesto",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 5.15,
+      "food_cost_pct": 0.206
+    },
+    {
+      "id": 12,
+      "name": {
+        "ar": "فريكة بالكريمة",
+        "en": "Creamy Freekeh"
+      },
+      "category": "pasta",
+      "price": 27.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 33,
+          "ingredient_key": "freekeh",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 8,
+          "ingredient_key": "cooking_cream",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 5.84,
+      "food_cost_pct": 0.216
+    },
+    {
+      "id": 13,
+      "name": {
+        "ar": "جبنه عربيه",
+        "en": "Arabic Cheese Manakish"
+      },
+      "category": "manakish",
+      "price": 22.0,
+      "is_prepped": true,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.1
+        }
+      ],
+      "food_cost": 4.1,
+      "food_cost_pct": 0.186
+    },
+    {
+      "id": 14,
+      "name": {
+        "ar": "جبنه عربيه وزعتر اخضر",
+        "en": "Arabic Cheese & Green Za'atar Manakish"
+      },
+      "category": "manakish",
+      "price": 24.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.09
+        },
+        {
+          "ingredient_id": 25,
+          "ingredient_key": "green_zaatar",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.53,
+      "food_cost_pct": 0.189
+    },
+    {
+      "id": 15,
+      "name": {
+        "ar": "بيض",
+        "en": "Egg Manakish"
+      },
+      "category": "manakish",
+      "price": 19.0,
+      "is_prepped": true,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 11,
+          "ingredient_key": "eggs",
+          "qty": 2
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.005
+        }
+      ],
+      "food_cost": 2.67,
+      "food_cost_pct": 0.141
+    },
+    {
+      "id": 16,
+      "name": {
+        "ar": "زعتر",
+        "en": "Za'atar Manakish"
+      },
+      "category": "manakish",
+      "price": 20.0,
+      "is_prepped": true,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 36,
+          "ingredient_key": "zaatar_mix",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 3.55,
+      "food_cost_pct": 0.177
+    },
+    {
+      "id": 17,
+      "name": {
+        "ar": "بيض وجبنه",
+        "en": "Egg & Cheese Manakish"
+      },
+      "category": "manakish",
+      "price": 21.0,
+      "is_prepped": true,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 11,
+          "ingredient_key": "eggs",
+          "qty": 2
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.06
+        }
+      ],
+      "food_cost": 4.42,
+      "food_cost_pct": 0.21
+    },
+    {
+      "id": 18,
+      "name": {
+        "ar": "فوكاتشا",
+        "en": "Focaccia"
+      },
+      "category": "focaccia",
+      "price": 18.0,
+      "is_prepped": true,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 2.2,
+      "food_cost_pct": 0.122
+    },
+    {
+      "id": 19,
+      "name": {
+        "ar": "فوكاتشا جذور",
+        "en": "Juthoor Focaccia"
+      },
+      "category": "focaccia",
+      "price": 21.0,
+      "is_prepped": true,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 21,
+          "ingredient_key": "tomatoes",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 5,
+          "ingredient_key": "feta",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 25,
+          "ingredient_key": "green_zaatar",
+          "qty": 0.02
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 5.5,
+      "food_cost_pct": 0.262
+    },
+    {
+      "id": 20,
+      "name": {
+        "ar": "فوكاتشا لبنه",
+        "en": "Labneh Focaccia"
+      },
+      "category": "focaccia",
+      "price": 24.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 7,
+          "ingredient_key": "labneh",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 24,
+          "ingredient_key": "arugula",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 21,
+          "ingredient_key": "tomatoes",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 22,
+          "ingredient_key": "cucumbers",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 4.98,
+      "food_cost_pct": 0.208
+    },
+    {
+      "id": 21,
+      "name": {
+        "ar": "سلطة جذور",
+        "en": "Juthoor Salad"
+      },
+      "category": "salad",
+      "price": 24.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 24,
+          "ingredient_key": "arugula",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 21,
+          "ingredient_key": "tomatoes",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 22,
+          "ingredient_key": "cucumbers",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 5,
+          "ingredient_key": "feta",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 16,
+          "ingredient_key": "balsamic",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 5.51,
+      "food_cost_pct": 0.23
+    },
+    {
+      "id": 22,
+      "name": {
+        "ar": "سلطة سيزر",
+        "en": "Caesar Salad"
+      },
+      "category": "salad",
+      "price": 19.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 23,
+          "ingredient_key": "lettuce",
+          "qty": 0.18
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.02
+        },
+        {
+          "ingredient_id": 15,
+          "ingredient_key": "caesar_dressing",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 5.8,
+      "food_cost_pct": 0.305
+    },
+    {
+      "id": 23,
+      "name": {
+        "ar": "سلطة سويت كينوا",
+        "en": "Sweet Quinoa Salad"
+      },
+      "category": "salad",
+      "price": 29.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 34,
+          "ingredient_key": "quinoa",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 23,
+          "ingredient_key": "lettuce",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 35,
+          "ingredient_key": "nuts_dried",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 21,
+          "ingredient_key": "tomatoes",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 6.26,
+      "food_cost_pct": 0.216
+    },
+    {
+      "id": 24,
+      "name": {
+        "ar": "كلزوني اجبان",
+        "en": "Cheese Calzone"
+      },
+      "category": "calzone",
+      "price": 29.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.06
+        },
+        {
+          "ingredient_id": 5,
+          "ingredient_key": "feta",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 6,
+          "ingredient_key": "parmesan",
+          "qty": 0.015
+        }
+      ],
+      "food_cost": 10.32,
+      "food_cost_pct": 0.356
+    },
+    {
+      "id": 25,
+      "name": {
+        "ar": "كلزوني بيتزا",
+        "en": "Pizza Calzone"
+      },
+      "category": "calzone",
+      "price": 30.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.14
+        },
+        {
+          "ingredient_id": 13,
+          "ingredient_key": "tomato_sauce",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.02
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.04
+        }
+      ],
+      "food_cost": 10.11,
+      "food_cost_pct": 0.337
+    },
+    {
+      "id": 26,
+      "name": {
+        "ar": "كلزوني جبنه عربيه",
+        "en": "Arabic Cheese Calzone"
+      },
+      "category": "calzone",
+      "price": 20.0,
+      "is_prepped": true,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.14
+        }
+      ],
+      "food_cost": 6.48,
+      "food_cost_pct": 0.324
+    },
+    {
+      "id": 27,
+      "name": {
+        "ar": "كلزوني جبنه عربي وزعتر اخضر",
+        "en": "Arabic Cheese & Green Za'atar Calzone"
+      },
+      "category": "calzone",
+      "price": 20.0,
+      "is_prepped": true,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 4,
+          "ingredient_key": "arabic_cheese",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 25,
+          "ingredient_key": "green_zaatar",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 6.59,
+      "food_cost_pct": 0.33
+    },
+    {
+      "id": 28,
+      "name": {
+        "ar": "زعتر جولاني",
+        "en": "Golan Za'atar"
+      },
+      "category": "calzone",
+      "price": 21.0,
+      "is_prepped": true,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 36,
+          "ingredient_key": "zaatar_mix",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 17,
+          "ingredient_key": "olive_oil",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 20,
+          "ingredient_key": "vegetables",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.92,
+      "food_cost_pct": 0.234
+    },
+    {
+      "id": 29,
+      "name": {
+        "ar": "خبز مثوم بالبيستو",
+        "en": "Pesto Garlic Bread"
+      },
+      "category": "appetizer",
+      "price": 18.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 2,
+          "ingredient_key": "bread_dough",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 14,
+          "ingredient_key": "pesto",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.04
+        }
+      ],
+      "food_cost": 4.52,
+      "food_cost_pct": 0.251
+    },
+    {
+      "id": 30,
+      "name": {
+        "ar": "بيستو رول",
+        "en": "Pesto Roll"
+      },
+      "category": "appetizer",
+      "price": 25.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 3,
+          "ingredient_key": "mozzarella",
+          "qty": 0.12
+        },
+        {
+          "ingredient_id": 19,
+          "ingredient_key": "mushrooms",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 29,
+          "ingredient_key": "olives",
+          "qty": 0.02
+        },
+        {
+          "ingredient_id": 14,
+          "ingredient_key": "pesto",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 16,
+          "ingredient_key": "balsamic",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 10.14,
+      "food_cost_pct": 0.406
+    },
+    {
+      "id": 31,
+      "name": {
+        "ar": "شاي اسود",
+        "en": "Black Tea"
+      },
+      "category": "hot_drink",
+      "price": 8.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 40,
+          "ingredient_key": "tea",
+          "qty": 0.004
+        }
+      ],
+      "food_cost": 0.24,
+      "food_cost_pct": 0.03
+    },
+    {
+      "id": 32,
+      "name": {
+        "ar": "شاي اخضر",
+        "en": "Green Tea"
+      },
+      "category": "hot_drink",
+      "price": 8.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 40,
+          "ingredient_key": "tea",
+          "qty": 0.004
+        }
+      ],
+      "food_cost": 0.24,
+      "food_cost_pct": 0.03
+    },
+    {
+      "id": 33,
+      "name": {
+        "ar": "زهورات",
+        "en": "Herbal Tea"
+      },
+      "category": "hot_drink",
+      "price": 8.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 40,
+          "ingredient_key": "tea",
+          "qty": 0.005
+        }
+      ],
+      "food_cost": 0.3,
+      "food_cost_pct": 0.037
+    },
+    {
+      "id": 34,
+      "name": {
+        "ar": "شاي لاتيه",
+        "en": "Tea Latte"
+      },
+      "category": "hot_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.5,
+      "recipe": [
+        {
+          "ingredient_id": 40,
+          "ingredient_key": "tea",
+          "qty": 0.004
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 1.89,
+      "food_cost_pct": 0.145
+    },
+    {
+      "id": 35,
+      "name": {
+        "ar": "نسكافيه",
+        "en": "Nescafé"
+      },
+      "category": "hot_drink",
+      "price": 12.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 39,
+          "ingredient_key": "instant_coffee",
+          "qty": 0.006
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.18
+        }
+      ],
+      "food_cost": 1.5,
+      "food_cost_pct": 0.125
+    },
+    {
+      "id": 36,
+      "name": {
+        "ar": "اسبريسو",
+        "en": "Espresso"
+      },
+      "category": "hot_drink",
+      "price": 10.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        }
+      ],
+      "food_cost": 1.62,
+      "food_cost_pct": 0.162
+    },
+    {
+      "id": 37,
+      "name": {
+        "ar": "اسبريسو دبل",
+        "en": "Double Espresso"
+      },
+      "category": "hot_drink",
+      "price": 12.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.036
+        }
+      ],
+      "food_cost": 3.24,
+      "food_cost_pct": 0.27
+    },
+    {
+      "id": 38,
+      "name": {
+        "ar": "امريكانو",
+        "en": "Americano"
+      },
+      "category": "hot_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        }
+      ],
+      "food_cost": 1.62,
+      "food_cost_pct": 0.125
+    },
+    {
+      "id": 39,
+      "name": {
+        "ar": "قهوة تركية",
+        "en": "Turkish Coffee"
+      },
+      "category": "hot_drink",
+      "price": 10.0,
+      "is_prepped": false,
+      "popularity": 1.3,
+      "recipe": [
+        {
+          "ingredient_id": 38,
+          "ingredient_key": "turkish_coffee",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 0.7,
+      "food_cost_pct": 0.07
+    },
+    {
+      "id": 40,
+      "name": {
+        "ar": "تركية دبل",
+        "en": "Double Turkish Coffee"
+      },
+      "category": "hot_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 38,
+          "ingredient_key": "turkish_coffee",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 1.4,
+      "food_cost_pct": 0.108
+    },
+    {
+      "id": 41,
+      "name": {
+        "ar": "موكا",
+        "en": "Mocha"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.18
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 3.75,
+      "food_cost_pct": 0.268
+    },
+    {
+      "id": 42,
+      "name": {
+        "ar": "كافيه لاتيه",
+        "en": "Café Latte"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 1.5,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.22
+        }
+      ],
+      "food_cost": 2.94,
+      "food_cost_pct": 0.21
+    },
+    {
+      "id": 43,
+      "name": {
+        "ar": "فرنش فانيلا",
+        "en": "French Vanilla"
+      },
+      "category": "hot_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.72,
+      "food_cost_pct": 0.286
+    },
+    {
+      "id": 44,
+      "name": {
+        "ar": "بندق",
+        "en": "Hazelnut Latte"
+      },
+      "category": "hot_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.72,
+      "food_cost_pct": 0.286
+    },
+    {
+      "id": 45,
+      "name": {
+        "ar": "هوت شوكلاته",
+        "en": "Hot Chocolate"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.22
+        }
+      ],
+      "food_cost": 3.07,
+      "food_cost_pct": 0.219
+    },
+    {
+      "id": 46,
+      "name": {
+        "ar": "كابتشينو",
+        "en": "Cappuccino"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 1.5,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 2.52,
+      "food_cost_pct": 0.18
+    },
+    {
+      "id": 47,
+      "name": {
+        "ar": "هوت بستاشيو",
+        "en": "Hot Pistachio"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 43,
+          "ingredient_key": "pistachio_cream",
+          "qty": 0.04
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.22
+        }
+      ],
+      "food_cost": 6.12,
+      "food_cost_pct": 0.437
+    },
+    {
+      "id": 48,
+      "name": {
+        "ar": "سبانيش لاتيه",
+        "en": "Spanish Latte"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.72,
+      "food_cost_pct": 0.266
+    },
+    {
+      "id": 49,
+      "name": {
+        "ar": "كارميل مكياتو",
+        "en": "Caramel Macchiato"
+      },
+      "category": "hot_drink",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.025
+        }
+      ],
+      "food_cost": 3.95,
+      "food_cost_pct": 0.282
+    },
+    {
+      "id": 50,
+      "name": {
+        "ar": "شوكلت افوچاتو",
+        "en": "Chocolate Affogato"
+      },
+      "category": "hot_drink",
+      "price": 16.0,
+      "is_prepped": false,
+      "popularity": 0.5,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 4.56,
+      "food_cost_pct": 0.285
+    },
+    {
+      "id": 51,
+      "name": {
+        "ar": "افوچاتو كلاسيك",
+        "en": "Classic Affogato"
+      },
+      "category": "hot_drink",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 0.5,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 3.86,
+      "food_cost_pct": 0.257
+    },
+    {
+      "id": 52,
+      "name": {
+        "ar": "ماء",
+        "en": "Water"
+      },
+      "category": "cold_drink",
+      "price": 3.0,
+      "is_prepped": false,
+      "popularity": 1.6,
+      "recipe": [
+        {
+          "ingredient_id": 44,
+          "ingredient_key": "water_small",
+          "qty": 1
+        }
+      ],
+      "food_cost": 1.0,
+      "food_cost_pct": 0.333
+    },
+    {
+      "id": 53,
+      "name": {
+        "ar": "ماء كبير",
+        "en": "Large Water"
+      },
+      "category": "cold_drink",
+      "price": 10.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 45,
+          "ingredient_key": "water_large",
+          "qty": 1
+        }
+      ],
+      "food_cost": 4.0,
+      "food_cost_pct": 0.4
+    },
+    {
+      "id": 54,
+      "name": {
+        "ar": "صودا",
+        "en": "Soda"
+      },
+      "category": "cold_drink",
+      "price": 8.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.375
+    },
+    {
+      "id": 55,
+      "name": {
+        "ar": "صودا ايطالية",
+        "en": "Italian Soda"
+      },
+      "category": "cold_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.35,
+      "food_cost_pct": 0.335
+    },
+    {
+      "id": 56,
+      "name": {
+        "ar": "مشروبات غازيه",
+        "en": "Soft Drinks"
+      },
+      "category": "cold_drink",
+      "price": 3.0,
+      "is_prepped": false,
+      "popularity": 1.6,
+      "recipe": [
+        {
+          "ingredient_id": 46,
+          "ingredient_key": "soft_drink",
+          "qty": 1
+        }
+      ],
+      "food_cost": 1.8,
+      "food_cost_pct": 0.6
+    },
+    {
+      "id": 57,
+      "name": {
+        "ar": "عصائر موسمية",
+        "en": "Seasonal Juice"
+      },
+      "category": "cold_drink",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.3
+        }
+      ],
+      "food_cost": 4.5,
+      "food_cost_pct": 0.3
+    },
+    {
+      "id": 58,
+      "name": {
+        "ar": "بيناكولادا",
+        "en": "Piña Colada"
+      },
+      "category": "cold_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.75,
+      "food_cost_pct": 0.288
+    },
+    {
+      "id": 59,
+      "name": {
+        "ar": "ايس تي خوخ",
+        "en": "Peach Iced Tea"
+      },
+      "category": "cold_drink",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 40,
+          "ingredient_key": "tea",
+          "qty": 0.004
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 1.59,
+      "food_cost_pct": 0.122
+    },
+    {
+      "id": 60,
+      "name": {
+        "ar": "ايس كوفي",
+        "en": "Iced Coffee"
+      },
+      "category": "iced_coffee",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.3,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.05
+        }
+      ],
+      "food_cost": 3.92,
+      "food_cost_pct": 0.261
+    },
+    {
+      "id": 61,
+      "name": {
+        "ar": "ايس سبانيش لاتيه",
+        "en": "Iced Spanish Latte"
+      },
+      "category": "iced_coffee",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.72,
+      "food_cost_pct": 0.248
+    },
+    {
+      "id": 62,
+      "name": {
+        "ar": "ايس امريكانو",
+        "en": "Iced Americano"
+      },
+      "category": "iced_coffee",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        }
+      ],
+      "food_cost": 1.62,
+      "food_cost_pct": 0.116
+    },
+    {
+      "id": 63,
+      "name": {
+        "ar": "ايس لاتيه بستاشيو",
+        "en": "Iced Pistachio Latte"
+      },
+      "category": "iced_coffee",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 43,
+          "ingredient_key": "pistachio_cream",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 6.42,
+      "food_cost_pct": 0.428
+    },
+    {
+      "id": 64,
+      "name": {
+        "ar": "ايس كارميل مكياتو",
+        "en": "Iced Caramel Macchiato"
+      },
+      "category": "iced_coffee",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.025
+        }
+      ],
+      "food_cost": 3.95,
+      "food_cost_pct": 0.263
+    },
+    {
+      "id": 65,
+      "name": {
+        "ar": "ايس موكا",
+        "en": "Iced Mocha"
+      },
+      "category": "iced_coffee",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 3.87,
+      "food_cost_pct": 0.258
+    },
+    {
+      "id": 66,
+      "name": {
+        "ar": "ايس لاتيه",
+        "en": "Iced Latte"
+      },
+      "category": "iced_coffee",
+      "price": 14.0,
+      "is_prepped": false,
+      "popularity": 1.1,
+      "recipe": [
+        {
+          "ingredient_id": 37,
+          "ingredient_key": "coffee_beans",
+          "qty": 0.018
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.22
+        }
+      ],
+      "food_cost": 2.94,
+      "food_cost_pct": 0.21
+    },
+    {
+      "id": 67,
+      "name": {
+        "ar": "موهيتو مسفلورا",
+        "en": "Passion Fruit Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.04
+        }
+      ],
+      "food_cost": 5.5,
+      "food_cost_pct": 0.423
+    },
+    {
+      "id": 68,
+      "name": {
+        "ar": "موهيتو ليمون ونعنع",
+        "en": "Lemon & Mint Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 1.5,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.9,
+      "food_cost_pct": 0.377
+    },
+    {
+      "id": 69,
+      "name": {
+        "ar": "موهيتو ليتشي",
+        "en": "Lychee Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.9,
+      "food_cost_pct": 0.377
+    },
+    {
+      "id": 70,
+      "name": {
+        "ar": "موهيتو بلو كرساو",
+        "en": "Blue Curaçao Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 4.9,
+      "food_cost_pct": 0.377
+    },
+    {
+      "id": 71,
+      "name": {
+        "ar": "موهيتو بطيخ",
+        "en": "Watermelon Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 6.1,
+      "food_cost_pct": 0.469
+    },
+    {
+      "id": 72,
+      "name": {
+        "ar": "موهيتو شمام",
+        "en": "Melon Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 6.1,
+      "food_cost_pct": 0.469
+    },
+    {
+      "id": 73,
+      "name": {
+        "ar": "موهيتو اناناس",
+        "en": "Pineapple Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.06
+        }
+      ],
+      "food_cost": 5.8,
+      "food_cost_pct": 0.446
+    },
+    {
+      "id": 74,
+      "name": {
+        "ar": "موهيتو مكس بيريز",
+        "en": "Mixed Berries Mojito"
+      },
+      "category": "mojito",
+      "price": 13.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 26,
+          "ingredient_key": "mint",
+          "qty": 0.01
+        },
+        {
+          "ingredient_id": 27,
+          "ingredient_key": "lemons",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 47,
+          "ingredient_key": "soda",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.06
+        }
+      ],
+      "food_cost": 5.8,
+      "food_cost_pct": 0.446
+    },
+    {
+      "id": 75,
+      "name": {
+        "ar": "ميلك شيك فانيلا",
+        "en": "Vanilla Milkshake"
+      },
+      "category": "milkshake",
+      "price": 16.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 5.1,
+      "food_cost_pct": 0.319
+    },
+    {
+      "id": 76,
+      "name": {
+        "ar": "ميلك شيك شوكلاته",
+        "en": "Chocolate Milkshake"
+      },
+      "category": "milkshake",
+      "price": 16.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.03
+        }
+      ],
+      "food_cost": 6.15,
+      "food_cost_pct": 0.384
+    },
+    {
+      "id": 77,
+      "name": {
+        "ar": "ميلك شيك فراولة",
+        "en": "Strawberry Milkshake"
+      },
+      "category": "milkshake",
+      "price": 16.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.08
+        }
+      ],
+      "food_cost": 6.3,
+      "food_cost_pct": 0.394
+    },
+    {
+      "id": 78,
+      "name": {
+        "ar": "ميلك شيك جذور سبيشال",
+        "en": "Juthoor Special Milkshake"
+      },
+      "category": "milkshake",
+      "price": 17.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 10,
+          "ingredient_key": "ice_cream",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.15
+        },
+        {
+          "ingredient_id": 43,
+          "ingredient_key": "pistachio_cream",
+          "qty": 0.03
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 9.4,
+      "food_cost_pct": 0.553
+    },
+    {
+      "id": 79,
+      "name": {
+        "ar": "سموذي فراولة",
+        "en": "Strawberry Smoothie"
+      },
+      "category": "smoothie",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 4.2,
+      "food_cost_pct": 0.28
+    },
+    {
+      "id": 80,
+      "name": {
+        "ar": "سموذي مانجا",
+        "en": "Mango Smoothie"
+      },
+      "category": "smoothie",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 4.2,
+      "food_cost_pct": 0.28
+    },
+    {
+      "id": 81,
+      "name": {
+        "ar": "سموذي اناناس",
+        "en": "Pineapple Smoothie"
+      },
+      "category": "smoothie",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.25
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 4.2,
+      "food_cost_pct": 0.28
+    },
+    {
+      "id": 82,
+      "name": {
+        "ar": "سموذي اناناس وجوز هند",
+        "en": "Pineapple & Coconut Smoothie"
+      },
+      "category": "smoothie",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.22
+        },
+        {
+          "ingredient_id": 9,
+          "ingredient_key": "milk",
+          "qty": 0.05
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 4.05,
+      "food_cost_pct": 0.27
+    },
+    {
+      "id": 83,
+      "name": {
+        "ar": "سموذي مسفلورا",
+        "en": "Passion Fruit Smoothie"
+      },
+      "category": "smoothie",
+      "price": 15.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 28,
+          "ingredient_key": "fresh_fruit",
+          "qty": 0.2
+        },
+        {
+          "ingredient_id": 41,
+          "ingredient_key": "syrups",
+          "qty": 0.02
+        }
+      ],
+      "food_cost": 3.9,
+      "food_cost_pct": 0.26
+    },
+    {
+      "id": 84,
+      "name": {
+        "ar": "أرجيلة تفاحتين",
+        "en": "Double Apple Hookah"
+      },
+      "category": "hookah",
+      "price": 30.0,
+      "is_prepped": false,
+      "popularity": 1.8,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.1
+    },
+    {
+      "id": 85,
+      "name": {
+        "ar": "أرجيلة ليمون ونعنع",
+        "en": "Lemon & Mint Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 1.2,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 86,
+      "name": {
+        "ar": "أرجيلة برتقال ونعنع",
+        "en": "Orange & Mint Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 0.8,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 87,
+      "name": {
+        "ar": "أرجيلة سهم وقرفة",
+        "en": "Cinnamon & Gum Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 0.7,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 88,
+      "name": {
+        "ar": "أرجيلة بلوبري",
+        "en": "Blueberry Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 89,
+      "name": {
+        "ar": "أرجيلة تمباك",
+        "en": "Tumbak Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 0.6,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 90,
+      "name": {
+        "ar": "أرجيلة بطيخ ونعنع",
+        "en": "Watermelon & Mint Hookah"
+      },
+      "category": "hookah",
+      "price": 25.0,
+      "is_prepped": false,
+      "popularity": 0.9,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.12
+    },
+    {
+      "id": 91,
+      "name": {
+        "ar": "أرجيلة لوف 66",
+        "en": "Love 66 Hookah"
+      },
+      "category": "hookah",
+      "price": 30.0,
+      "is_prepped": false,
+      "popularity": 1.4,
+      "recipe": [
+        {
+          "ingredient_id": 48,
+          "ingredient_key": "shisha_tobacco",
+          "qty": 0.015
+        },
+        {
+          "ingredient_id": 49,
+          "ingredient_key": "charcoal",
+          "qty": 0.15
+        }
+      ],
+      "food_cost": 3.0,
+      "food_cost_pct": 0.1
+    },
+    {
+      "id": 92,
+      "name": {
+        "ar": "كلزوني شوكولاته",
+        "en": "Chocolate Calzone"
+      },
+      "category": "dessert",
+      "price": 26.0,
+      "is_prepped": true,
+      "popularity": 1.0,
+      "recipe": [
+        {
+          "ingredient_id": 1,
+          "ingredient_key": "pizza_dough",
+          "qty": 1
+        },
+        {
+          "ingredient_id": 42,
+          "ingredient_key": "chocolate",
+          "qty": 0.08
+        },
+        {
+          "ingredient_id": 35,
+          "ingredient_key": "nuts_dried",
+          "qty": 0.01
+        }
+      ],
+      "food_cost": 5.5,
+      "food_cost_pct": 0.212
+    }
+  ]
+}

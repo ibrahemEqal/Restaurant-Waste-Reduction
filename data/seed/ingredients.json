@@ -1,0 +1,786 @@
+[
+  {
+    "id": 1,
+    "key": "pizza_dough",
+    "name": {
+      "ar": "عجينة بيتزا",
+      "en": "Pizza dough ball"
+    },
+    "unit": "pcs",
+    "category": "prepared",
+    "unit_cost": 2.0,
+    "shelf_life_days": 2,
+    "safety_stock": 15,
+    "pack_size": 10,
+    "min_stock": 20,
+    "lead_time_days": 0
+  },
+  {
+    "id": 2,
+    "key": "bread_dough",
+    "name": {
+      "ar": "عجينة خبز (مناقيش وفوكاتشا)",
+      "en": "Bread dough"
+    },
+    "unit": "kg",
+    "category": "prepared",
+    "unit_cost": 6.0,
+    "shelf_life_days": 2,
+    "safety_stock": 3,
+    "pack_size": 5,
+    "min_stock": 4,
+    "lead_time_days": 0
+  },
+  {
+    "id": 3,
+    "key": "mozzarella",
+    "name": {
+      "ar": "موزاريلا",
+      "en": "Mozzarella"
+    },
+    "unit": "kg",
+    "category": "dairy",
+    "unit_cost": 38.0,
+    "shelf_life_days": 10,
+    "safety_stock": 3,
+    "pack_size": 2,
+    "min_stock": 4,
+    "lead_time_days": 1
+  },
+  {
+    "id": 4,
+    "key": "arabic_cheese",
+    "name": {
+      "ar": "جبنة عربية",
+      "en": "Arabic white cheese"
+    },
+    "unit": "kg",
+    "category": "dairy",
+    "unit_cost": 32.0,
+    "shelf_life_days": 10,
+    "safety_stock": 2,
+    "pack_size": 2,
+    "min_stock": 3,
+    "lead_time_days": 1
+  },
+  {
+    "id": 5,
+    "key": "feta",
+    "name": {
+      "ar": "جبنة فيتا",
+      "en": "Feta"
+    },
+    "unit": "kg",
+    "category": "dairy",
+    "unit_cost": 35.0,
+    "shelf_life_days": 14,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 2
+  },
+  {
+    "id": 6,
+    "key": "parmesan",
+    "name": {
+      "ar": "بارميزان",
+      "en": "Parmesan"
+    },
+    "unit": "kg",
+    "category": "dairy",
+    "unit_cost": 80.0,
+    "shelf_life_days": 30,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 3
+  },
+  {
+    "id": 7,
+    "key": "labneh",
+    "name": {
+      "ar": "لبنة",
+      "en": "Labneh"
+    },
+    "unit": "kg",
+    "category": "dairy",
+    "unit_cost": 22.0,
+    "shelf_life_days": 10,
+    "safety_stock": 1,
+    "pack_size": 2,
+    "min_stock": 1,
+    "lead_time_days": 1
+  },
+  {
+    "id": 8,
+    "key": "cooking_cream",
+    "name": {
+      "ar": "كريمة طبخ",
+      "en": "Cooking cream"
+    },
+    "unit": "l",
+    "category": "dairy",
+    "unit_cost": 20.0,
+    "shelf_life_days": 7,
+    "safety_stock": 2,
+    "pack_size": 1,
+    "min_stock": 2,
+    "lead_time_days": 2
+  },
+  {
+    "id": 9,
+    "key": "milk",
+    "name": {
+      "ar": "حليب",
+      "en": "Milk"
+    },
+    "unit": "l",
+    "category": "dairy",
+    "unit_cost": 6.0,
+    "shelf_life_days": 5,
+    "safety_stock": 6,
+    "pack_size": 6,
+    "min_stock": 8,
+    "lead_time_days": 1
+  },
+  {
+    "id": 10,
+    "key": "ice_cream",
+    "name": {
+      "ar": "بوظة فانيلا",
+      "en": "Vanilla ice cream"
+    },
+    "unit": "l",
+    "category": "dairy",
+    "unit_cost": 28.0,
+    "shelf_life_days": 60,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 3
+  },
+  {
+    "id": 11,
+    "key": "eggs",
+    "name": {
+      "ar": "بيض",
+      "en": "Eggs"
+    },
+    "unit": "pcs",
+    "category": "protein",
+    "unit_cost": 0.8,
+    "shelf_life_days": 21,
+    "safety_stock": 30,
+    "pack_size": 30,
+    "min_stock": 30,
+    "lead_time_days": 1
+  },
+  {
+    "id": 12,
+    "key": "salami",
+    "name": {
+      "ar": "سلامي",
+      "en": "Salami"
+    },
+    "unit": "kg",
+    "category": "protein",
+    "unit_cost": 50.0,
+    "shelf_life_days": 20,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 13,
+    "key": "tomato_sauce",
+    "name": {
+      "ar": "صلصة طماطم",
+      "en": "Tomato sauce"
+    },
+    "unit": "kg",
+    "category": "sauce",
+    "unit_cost": 12.0,
+    "shelf_life_days": 5,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 3,
+    "lead_time_days": 2
+  },
+  {
+    "id": 14,
+    "key": "pesto",
+    "name": {
+      "ar": "صوص بيستو",
+      "en": "Pesto sauce"
+    },
+    "unit": "kg",
+    "category": "sauce",
+    "unit_cost": 60.0,
+    "shelf_life_days": 7,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 2
+  },
+  {
+    "id": 15,
+    "key": "caesar_dressing",
+    "name": {
+      "ar": "صوص سيزر",
+      "en": "Caesar dressing"
+    },
+    "unit": "kg",
+    "category": "sauce",
+    "unit_cost": 30.0,
+    "shelf_life_days": 14,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 2
+  },
+  {
+    "id": 16,
+    "key": "balsamic",
+    "name": {
+      "ar": "بلسميك",
+      "en": "Balsamic glaze"
+    },
+    "unit": "l",
+    "category": "sauce",
+    "unit_cost": 40.0,
+    "shelf_life_days": 180,
+    "safety_stock": 0.3,
+    "pack_size": 1,
+    "min_stock": 0.3,
+    "lead_time_days": 3
+  },
+  {
+    "id": 17,
+    "key": "olive_oil",
+    "name": {
+      "ar": "زيت زيتون",
+      "en": "Olive oil"
+    },
+    "unit": "l",
+    "category": "sauce",
+    "unit_cost": 35.0,
+    "shelf_life_days": 180,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 18,
+    "key": "truffle",
+    "name": {
+      "ar": "معجون ترافل",
+      "en": "Truffle paste"
+    },
+    "unit": "kg",
+    "category": "sauce",
+    "unit_cost": 400.0,
+    "shelf_life_days": 30,
+    "safety_stock": 0.05,
+    "pack_size": 0.1,
+    "min_stock": 0.05,
+    "lead_time_days": 5
+  },
+  {
+    "id": 19,
+    "key": "mushrooms",
+    "name": {
+      "ar": "فطر",
+      "en": "Mushrooms"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 22.0,
+    "shelf_life_days": 4,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 1
+  },
+  {
+    "id": 20,
+    "key": "vegetables",
+    "name": {
+      "ar": "خضار بيتزا (فليفلة وبصل)",
+      "en": "Pizza vegetables"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 9.0,
+    "shelf_life_days": 4,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 1
+  },
+  {
+    "id": 21,
+    "key": "tomatoes",
+    "name": {
+      "ar": "بندورة",
+      "en": "Tomatoes"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 5.0,
+    "shelf_life_days": 6,
+    "safety_stock": 3,
+    "pack_size": 5,
+    "min_stock": 3,
+    "lead_time_days": 1
+  },
+  {
+    "id": 22,
+    "key": "cucumbers",
+    "name": {
+      "ar": "خيار",
+      "en": "Cucumbers"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 5.0,
+    "shelf_life_days": 6,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 1
+  },
+  {
+    "id": 23,
+    "key": "lettuce",
+    "name": {
+      "ar": "خس",
+      "en": "Lettuce"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 14.0,
+    "shelf_life_days": 4,
+    "safety_stock": 1,
+    "pack_size": 2,
+    "min_stock": 1,
+    "lead_time_days": 1
+  },
+  {
+    "id": 24,
+    "key": "arugula",
+    "name": {
+      "ar": "جرجير",
+      "en": "Arugula"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 20.0,
+    "shelf_life_days": 3,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 1
+  },
+  {
+    "id": 25,
+    "key": "green_zaatar",
+    "name": {
+      "ar": "زعتر أخضر",
+      "en": "Fresh green za'atar"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 25.0,
+    "shelf_life_days": 3,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 1
+  },
+  {
+    "id": 26,
+    "key": "mint",
+    "name": {
+      "ar": "نعنع",
+      "en": "Mint"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 20.0,
+    "shelf_life_days": 4,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 1
+  },
+  {
+    "id": 27,
+    "key": "lemons",
+    "name": {
+      "ar": "ليمون",
+      "en": "Lemons"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 7.0,
+    "shelf_life_days": 14,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 1
+  },
+  {
+    "id": 28,
+    "key": "fresh_fruit",
+    "name": {
+      "ar": "فواكه طازجة",
+      "en": "Fresh fruit mix"
+    },
+    "unit": "kg",
+    "category": "produce",
+    "unit_cost": 15.0,
+    "shelf_life_days": 4,
+    "safety_stock": 3,
+    "pack_size": 5,
+    "min_stock": 3,
+    "lead_time_days": 1
+  },
+  {
+    "id": 29,
+    "key": "olives",
+    "name": {
+      "ar": "زيتون",
+      "en": "Olives"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 25.0,
+    "shelf_life_days": 60,
+    "safety_stock": 1,
+    "pack_size": 2,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 30,
+    "key": "linguine",
+    "name": {
+      "ar": "لينغويني",
+      "en": "Linguine"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 9.0,
+    "shelf_life_days": 180,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 3
+  },
+  {
+    "id": 31,
+    "key": "penne",
+    "name": {
+      "ar": "بنا",
+      "en": "Penne"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 9.0,
+    "shelf_life_days": 180,
+    "safety_stock": 2,
+    "pack_size": 5,
+    "min_stock": 2,
+    "lead_time_days": 3
+  },
+  {
+    "id": 32,
+    "key": "ravioli",
+    "name": {
+      "ar": "رافيولي طازج",
+      "en": "Fresh ravioli"
+    },
+    "unit": "kg",
+    "category": "prepared",
+    "unit_cost": 45.0,
+    "shelf_life_days": 4,
+    "safety_stock": 1,
+    "pack_size": 2,
+    "min_stock": 1,
+    "lead_time_days": 2
+  },
+  {
+    "id": 33,
+    "key": "freekeh",
+    "name": {
+      "ar": "فريكة",
+      "en": "Freekeh"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 18.0,
+    "shelf_life_days": 180,
+    "safety_stock": 1,
+    "pack_size": 5,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 34,
+    "key": "quinoa",
+    "name": {
+      "ar": "كينوا",
+      "en": "Quinoa"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 30.0,
+    "shelf_life_days": 180,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 3
+  },
+  {
+    "id": 35,
+    "key": "nuts_dried",
+    "name": {
+      "ar": "مكسرات وفواكه مجففة",
+      "en": "Nuts & dried fruit"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 70.0,
+    "shelf_life_days": 90,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 3
+  },
+  {
+    "id": 36,
+    "key": "zaatar_mix",
+    "name": {
+      "ar": "زعتر ناشف",
+      "en": "Za'atar mix"
+    },
+    "unit": "kg",
+    "category": "dry",
+    "unit_cost": 40.0,
+    "shelf_life_days": 120,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 37,
+    "key": "coffee_beans",
+    "name": {
+      "ar": "بن إسبريسو",
+      "en": "Espresso beans"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 90.0,
+    "shelf_life_days": 60,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 38,
+    "key": "turkish_coffee",
+    "name": {
+      "ar": "قهوة تركية",
+      "en": "Turkish coffee"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 70.0,
+    "shelf_life_days": 90,
+    "safety_stock": 0.5,
+    "pack_size": 1,
+    "min_stock": 0.5,
+    "lead_time_days": 3
+  },
+  {
+    "id": 39,
+    "key": "instant_coffee",
+    "name": {
+      "ar": "نسكافيه",
+      "en": "Instant coffee"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 70.0,
+    "shelf_life_days": 365,
+    "safety_stock": 0.3,
+    "pack_size": 0.5,
+    "min_stock": 0.3,
+    "lead_time_days": 5
+  },
+  {
+    "id": 40,
+    "key": "tea",
+    "name": {
+      "ar": "شاي وأعشاب",
+      "en": "Tea & herbs"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 60.0,
+    "shelf_life_days": 365,
+    "safety_stock": 0.3,
+    "pack_size": 0.5,
+    "min_stock": 0.3,
+    "lead_time_days": 5
+  },
+  {
+    "id": 41,
+    "key": "syrups",
+    "name": {
+      "ar": "سيروبات نكهات",
+      "en": "Flavor syrups"
+    },
+    "unit": "l",
+    "category": "beverage",
+    "unit_cost": 45.0,
+    "shelf_life_days": 180,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 42,
+    "key": "chocolate",
+    "name": {
+      "ar": "صوص شوكولاتة",
+      "en": "Chocolate sauce"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 35.0,
+    "shelf_life_days": 90,
+    "safety_stock": 1,
+    "pack_size": 1,
+    "min_stock": 1,
+    "lead_time_days": 3
+  },
+  {
+    "id": 43,
+    "key": "pistachio_cream",
+    "name": {
+      "ar": "كريمة فستق",
+      "en": "Pistachio cream"
+    },
+    "unit": "kg",
+    "category": "beverage",
+    "unit_cost": 120.0,
+    "shelf_life_days": 60,
+    "safety_stock": 0.3,
+    "pack_size": 0.5,
+    "min_stock": 0.3,
+    "lead_time_days": 3
+  },
+  {
+    "id": 44,
+    "key": "water_small",
+    "name": {
+      "ar": "ماء صغير",
+      "en": "Small water bottle"
+    },
+    "unit": "pcs",
+    "category": "beverage",
+    "unit_cost": 1.0,
+    "shelf_life_days": 365,
+    "safety_stock": 24,
+    "pack_size": 24,
+    "min_stock": 24,
+    "lead_time_days": 2
+  },
+  {
+    "id": 45,
+    "key": "water_large",
+    "name": {
+      "ar": "ماء كبير",
+      "en": "Large water bottle"
+    },
+    "unit": "pcs",
+    "category": "beverage",
+    "unit_cost": 4.0,
+    "shelf_life_days": 365,
+    "safety_stock": 6,
+    "pack_size": 6,
+    "min_stock": 6,
+    "lead_time_days": 2
+  },
+  {
+    "id": 46,
+    "key": "soft_drink",
+    "name": {
+      "ar": "مشروب غازي",
+      "en": "Soft drink can"
+    },
+    "unit": "pcs",
+    "category": "beverage",
+    "unit_cost": 1.8,
+    "shelf_life_days": 270,
+    "safety_stock": 24,
+    "pack_size": 24,
+    "min_stock": 24,
+    "lead_time_days": 2
+  },
+  {
+    "id": 47,
+    "key": "soda",
+    "name": {
+      "ar": "صودا",
+      "en": "Soda can"
+    },
+    "unit": "pcs",
+    "category": "beverage",
+    "unit_cost": 3.0,
+    "shelf_life_days": 270,
+    "safety_stock": 12,
+    "pack_size": 12,
+    "min_stock": 12,
+    "lead_time_days": 2
+  },
+  {
+    "id": 48,
+    "key": "shisha_tobacco",
+    "name": {
+      "ar": "معسل",
+      "en": "Shisha tobacco"
+    },
+    "unit": "kg",
+    "category": "hookah",
+    "unit_cost": 120.0,
+    "shelf_life_days": 365,
+    "safety_stock": 0.5,
+    "pack_size": 0.5,
+    "min_stock": 0.5,
+    "lead_time_days": 3
+  },
+  {
+    "id": 49,
+    "key": "charcoal",
+    "name": {
+      "ar": "فحم",
+      "en": "Charcoal"
+    },
+    "unit": "kg",
+    "category": "hookah",
+    "unit_cost": 8.0,
+    "shelf_life_days": 365,
+    "safety_stock": 5,
+    "pack_size": 10,
+    "min_stock": 5,
+    "lead_time_days": 3
+  }
+]
