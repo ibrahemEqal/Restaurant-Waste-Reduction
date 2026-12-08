@@ -7,6 +7,7 @@ import type {
   AdvisorConversation,
   AdvisorData,
   AdvisorResponse,
+  AdvisorSource,
   Ingredient,
   IotAssign,
   IotReading,
@@ -21,6 +22,8 @@ import { breakdown, createWaste, expiring, MockError, overview, validation } fro
 import { addDays, db, nowStamp, round2, type MockState } from './fixtures/history'
 import { ingredientById, ingredientRef, ingredients } from './fixtures/seed'
 import { consumption, demandForecast } from './intelligence'
+import type { ProposedAdvisorSource } from '@/api/proposed'
+import { findDoc } from './knowledge'
 
 type Lang = 'ar' | 'en'
 
@@ -189,8 +192,8 @@ export function discardReading(id: number): IotReading {
 // ---------------------------------------------------------------- advisor
 
 const STARTERS: Record<Lang, string[]> = {
-  ar: ['ليش خسرنا مصاري أكثر هالأسبوع؟', 'شو لازم أحضّر بكرة؟', 'شو المواد اللي رح تنتهي قريب؟', 'وين في فرق بين الاستهلاك والوصفات؟'],
-  en: ['Why did we lose more money this week?', 'What should I prep tomorrow?', 'What stock expires soon?', 'Where does usage differ from the recipes?'],
+  ar: ['ليش خسرنا مصاري أكثر هالأسبوع؟', 'شو لازم أحضّر بكرة؟', 'شو المواد اللي رح تنتهي قريب؟', 'وين في فرق بين الاستهلاك والوصفات؟', 'كيف لازم نخزّن الموزريلا؟'],
+  en: ['Why did we lose more money this week?', 'What should I prep tomorrow?', 'What stock expires soon?', 'Where does usage differ from the recipes?', 'How should we store mozzarella?'],
 }
 
 type Conversation = AdvisorConversation & { lang: Lang }
@@ -396,6 +399,29 @@ function savingsAnswer(lang: Lang): Answer {
   }
 }
 
+/** Answers "how do we…" questions from the knowledge base and cites the page (proposed `document` source). */
+function procedureAnswer(lang: Lang, text: string): Answer | null {
+  const doc = findDoc(text)
+  if (!doc) return null
+  const steps = doc.body[lang]
+    .split('\n')
+    .filter((line) => line.startsWith('- '))
+    .slice(0, 4)
+  const source: ProposedAdvisorSource = { kind: 'document', label: doc.title, period: null, doc_id: doc.id }
+  return {
+    answer:
+      lang === 'ar'
+        ? `حسب إجراء المطعم **${doc.title.ar}**:\n\n${steps.join('\n')}\n\nالإجراء الكامل بقاعدة المعرفة.`
+        : `From the restaurant's procedure **${doc.title.en}**:\n\n${steps.join('\n')}\n\nThe full procedure is in the knowledge base.`,
+    // `document` is a proposed source kind (STATUS → Requests for BE); the contract type does not list it yet.
+    sources: [source as unknown as AdvisorSource],
+    data: null,
+    suggested_questions: lang === 'ar' ? ['شو المواد اللي رح تنتهي قريب؟', 'شو لازم أحضّر بكرة؟'] : ['What stock expires soon?', 'What should I prep tomorrow?'],
+  }
+}
+
+const PROCEDURE = /(خزن|تخزين|نخزن|احفظ|نحفظ|اجراء|استلام|نستلم|تبرع|سلامه|store|storage|keep|sop|procedure|fefo|receiv|donat|safety|how should|how do)/
+
 function fallback(lang: Lang): Answer {
   return {
     answer:
@@ -421,7 +447,7 @@ export function advisorChat(body: { message?: unknown; lang?: unknown; conversat
   if (!message) throw validation('message is required', 'اكتب سؤالك', 'Type your question', { field: 'message' })
   const lang: Lang = body.lang === 'en' ? 'en' : 'ar'
   const text = normalize(message)
-  const answer = (INTENTS.find(([re]) => re.test(text))?.[1] ?? fallback)(lang)
+  const answer = (PROCEDURE.test(text) ? procedureAnswer(lang, text) : null) ?? (INTENTS.find(([re]) => re.test(text))?.[1] ?? fallback)(lang)
 
   const store = convStore()
   const id = Number(body.conversation_id)

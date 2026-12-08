@@ -19,7 +19,7 @@ import type {
 
 /** Stock moves (purchases, counts, sales, imports) change inventory and every number built on it. */
 export function invalidateAfterStock(client: QueryClient) {
-  for (const key of ['inventory', 'ingredients', 'overview', 'consumption', 'purchasing', 'forecast', 'alerts', 'sales', 'menu-insights', 'reports']) {
+  for (const key of ['inventory', 'ingredients', 'overview', 'consumption', 'purchasing', 'forecast', 'alerts', 'sales', 'menu-insights', 'reports', 'suppliers', 'budget', 'benchmarks', 'impact']) {
     void client.invalidateQueries({ queryKey: [key] })
   }
 }
