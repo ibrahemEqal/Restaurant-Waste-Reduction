@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../client'
-import type { Health, Settings } from '../types'
+import type { DemoResetResult, Health, Settings } from '../types'
 
 export function useHealth() {
   return useQuery({
@@ -15,5 +15,14 @@ export function useSettings() {
     queryKey: ['settings'],
     queryFn: ({ signal }) => api<Settings>('/settings', { signal }),
     staleTime: 5 * 60_000,
+  })
+}
+
+/** Rebuilds the demo data on the server, then drops every cached query. */
+export function useDemoReset() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<DemoResetResult>('/demo/reset', { method: 'POST' }),
+    onSuccess: () => client.resetQueries(),
   })
 }

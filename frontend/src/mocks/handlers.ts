@@ -1,22 +1,56 @@
 import { delay, http, HttpResponse } from 'msw'
-import type { ApiError, Health, MenuCategory, Settings } from '@/api/types'
+import type { ApiError, Health, IotAssign, MenuCategory, Settings, SimulateRequest, StockStatus, WasteCreate } from '@/api/types'
+import {
+  breakdown,
+  createWaste,
+  deleteWaste,
+  expiring,
+  inventory,
+  MockError,
+  overview,
+  parseBreakdownBy,
+  periodFrom,
+  trend,
+  wasteList,
+} from './engine'
+import { addDays, db, HISTORY_DAYS, resetState } from './fixtures/history'
+import { advisorChat, advisorSuggestions, assignReading, discardReading, getConversation, iotReadings, parseWaste, simulateReading } from './assistant'
+import {
+  anomalies,
+  consumption,
+  consumptionDetail,
+  demandForecast,
+  forecastAccuracy,
+  forecastStart,
+  ingredientForecast,
+  measureRecommendation,
+  openAnomalyCount,
+  purchasing,
+  simulate,
+  updateAnomaly,
+  updateRecommendation,
+} from './intelligence'
 import { ingredients, menuCategories, menuItems, restaurant } from './fixtures/seed'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
 const route = (path: string) => `*/api/v1${path}`
 
-const isoDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-function daysAgo(n: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - n)
-  return isoDate(d)
-}
+const query = (request: Request) => new URL(request.url).searchParams
 
 function notFound(message: string) {
   const body: ApiError = { error: { code: 'not_found', message } }
   return HttpResponse.json(body, { status: 404 })
+}
+
+/** Runs a mock computation and turns a MockError into the contract's ApiError response. */
+async function respond<T>(compute: () => T, status = 200, ms = 250) {
+  await delay(ms)
+  try {
+    return HttpResponse.json(compute() as object, { status })
+  } catch (err) {
+    if (err instanceof MockError) return HttpResponse.json(err.body, { status: err.status })
+    throw err
+  }
 }
 
 export const handlers = [
@@ -28,26 +62,42 @@ export const handlers = [
 
   http.get(route('/settings'), async () => {
     await delay(150)
+    const today = db.state.today
     return HttpResponse.json<Settings>({
       restaurant: { id: 1, name: restaurant.name },
       currency: 'ILS',
       timezone: 'Asia/Hebron',
-      today: daysAgo(0),
-      data_range: { from: daysAgo(90), to: daysAgo(1) },
+      today,
+      data_range: { from: addDays(today, -HISTORY_DAYS), to: addDays(today, -1) },
       data_sources: { seed: true, import: false, app: true },
     })
   }),
 
   http.post(route('/demo/reset'), async () => {
     await delay(400)
+    resetState()
     return HttpResponse.json({ status: 'ok', seeded_at: new Date().toISOString() })
   }),
 
-  // ---------- 2. Ingredients ----------
+  // ---------- 2. Ingredients & inventory ----------
   http.get(route('/ingredients'), async () => {
     await delay(200)
     return HttpResponse.json({ items: ingredients, total: ingredients.length })
   }),
+
+  http.get(route('/inventory'), ({ request }) =>
+    respond(() => {
+      const items = inventory((query(request).get('status') as StockStatus | null) ?? undefined)
+      return { items, total: items.length }
+    }),
+  ),
+
+  http.get(route('/inventory/expiring'), ({ request }) =>
+    respond(() => {
+      const items = expiring(Number(query(request).get('days') ?? 3) || 3)
+      return { items, total: items.length }
+    }),
+  ),
 
   // ---------- 3. Menu ----------
   http.get(route('/menu-categories'), async () => {
@@ -57,19 +107,146 @@ export const handlers = [
 
   http.get(route('/menu-items'), async ({ request }) => {
     await delay(200)
-    const category = new URL(request.url).searchParams.get('category') as MenuCategory | null
+    const category = query(request).get('category') as MenuCategory | null
     const items = category ? menuItems.filter((m) => m.category === category) : menuItems
     return HttpResponse.json({ items, total: items.length })
   }),
 
-  http.get(route('/menu-items/:id'), async ({ params }) => {
+  http.get(route('/menu-items/:id'), ({ params }) => {
     const item = menuItems.find((m) => m.id === Number(params.id))
     return item ? HttpResponse.json(item) : notFound(`Menu item ${String(params.id)} not found`)
   }),
 
+  // ---------- 5. Waste ----------
+  http.get(route('/waste'), ({ request }) => respond(() => wasteList(query(request)))),
+
+  http.post(route('/waste'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<WasteCreate>
+    return respond(() => createWaste(body), 201, 350)
+  }),
+
+  http.delete(route('/waste/:id'), async ({ params }) => {
+    await delay(250)
+    return deleteWaste(Number(params.id)) ? new HttpResponse(null, { status: 204 }) : notFound(`Waste entry ${String(params.id)} not found`)
+  }),
+
+  http.post(route('/waste/parse'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { text?: unknown; lang?: unknown }
+    return respond(() => parseWaste(body), 200, 600)
+  }),
+
+  // ---------- 6. IoT scale ----------
+  http.get(route('/iot/readings'), ({ request }) =>
+    respond(() => {
+      const items = iotReadings(query(request).get('status'))
+      return { items, total: items.length }
+    }, 200, 120),
+  ),
+
+  http.post(route('/iot/readings/:id/assign'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<IotAssign>
+    return respond(() => assignReading(Number(params.id), body), 201, 300)
+  }),
+
+  http.post(route('/iot/readings/:id/discard'), ({ params }) => respond(() => discardReading(Number(params.id)), 200, 200)),
+
+  http.post(route('/iot/simulate'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { weight_kg?: unknown }
+    return respond(() => simulateReading(body.weight_kg), 201, 300)
+  }),
+
+  // ---------- 7. Analytics ----------
+  http.get(route('/analytics/overview'), ({ request }) =>
+    respond(() => ({ ...overview(periodFrom(query(request))), open_anomalies: openAnomalyCount() }), 200, 350),
+  ),
+
+  http.get(route('/analytics/waste-breakdown'), ({ request }) =>
+    respond(() => breakdown(periodFrom(query(request)), parseBreakdownBy(query(request).get('by')))),
+  ),
+
+  http.get(route('/analytics/waste-trend'), ({ request }) =>
+    respond(() => trend(periodFrom(query(request)), query(request).get('interval') === 'week' ? 'week' : 'day')),
+  ),
+
+  http.get(route('/analytics/consumption'), ({ request }) => respond(() => consumption(periodFrom(query(request))), 200, 400)),
+
+  http.get(route('/analytics/consumption/:id'), ({ request, params }) =>
+    respond(() => consumptionDetail(Number(params.id), periodFrom(query(request)))),
+  ),
+
+  // ---------- 8. Anomalies ----------
+  http.get(route('/anomalies'), ({ request }) =>
+    respond(() => {
+      const q = query(request)
+      const items = anomalies().filter((a) => (!q.get('status') || a.status === q.get('status')) && (!q.get('severity') || a.severity === q.get('severity')))
+      return { items, total: items.length }
+    }),
+  ),
+
+  http.get(route('/anomalies/:id'), ({ params }) => {
+    const item = anomalies().find((a) => a.id === Number(params.id))
+    return item ? HttpResponse.json(item) : notFound(`Anomaly ${String(params.id)} not found`)
+  }),
+
+  http.patch(route('/anomalies/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown }
+    return respond(() => updateAnomaly(Number(params.id), body.status))
+  }),
+
+  http.post(route('/anomalies/run'), () => respond(() => ({ created: 0, updated: anomalies().length }), 200, 800)),
+
+  // ---------- 9. Forecast & purchasing ----------
+  http.get(route('/forecast/demand'), ({ request }) =>
+    respond(() => demandForecast(forecastStart(query(request).get('start')), Math.min(Number(query(request).get('days') ?? 7) || 7, 14)), 200, 400),
+  ),
+
+  http.get(route('/forecast/ingredients'), ({ request }) =>
+    respond(() => ingredientForecast(forecastStart(query(request).get('start')), Math.min(Number(query(request).get('days') ?? 7) || 7, 14))),
+  ),
+
+  http.get(route('/forecast/accuracy'), ({ request }) =>
+    respond(() => forecastAccuracy(Math.min(Number(query(request).get('days') ?? 14) || 14, 60))),
+  ),
+
+  http.get(route('/recommendations/purchasing'), ({ request }) =>
+    respond(() => purchasing(Math.min(Math.max(Number(query(request).get('days') ?? 3) || 3, 1), 14)), 200, 400),
+  ),
+
+  // ---------- 10. Recommendations ----------
+  http.get(route('/recommendations'), ({ request }) =>
+    respond(() => {
+      const status = query(request).get('status')
+      const items = db.state.recommendations.filter((r) => !status || r.status === status)
+      return { items, total: items.length }
+    }),
+  ),
+
+  http.patch(route('/recommendations/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown }
+    return respond(() => updateRecommendation(Number(params.id), body.status))
+  }),
+
+  http.post(route('/recommendations/:id/measure'), ({ params }) => respond(() => measureRecommendation(Number(params.id)), 200, 700)),
+
+  // ---------- 11. Simulator ----------
+  http.post(route('/simulate'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<SimulateRequest>
+    return respond(() => simulate(body), 200, 500)
+  }),
+
+  // ---------- 12. Advisor ----------
+  http.post(route('/advisor/chat'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { message?: unknown; lang?: unknown; conversation_id?: unknown }
+    return respond(() => advisorChat(body), 200, 1200)
+  }),
+
+  http.get(route('/advisor/conversations/:id'), ({ params }) => respond(() => getConversation(Number(params.id)))),
+
+  http.get(route('/advisor/suggestions'), ({ request }) => respond(() => advisorSuggestions(query(request).get('lang')), 200, 150)),
+
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error
-  // until its fixture lands (FE-1.5), so pages show their error state.
+  // until its fixture lands, so pages show their error state.
   http.all(route('/*'), ({ request }) => {
     const body: ApiError = {
       error: {
