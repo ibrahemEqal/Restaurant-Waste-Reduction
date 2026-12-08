@@ -44,20 +44,32 @@ Contract version: **1.1.0**
 
 ## BE — Teammate
 
-**Done**
-- 
+**Implemented on branch `be/core-inventory` (pending PR review/merge)**
+- BE-0.1 → BE-0.3: FastAPI, uv lock, PostgreSQL 16 Compose, initial Alembic migration, bilingual contract-shaped errors, CORS, `/health`, `/settings`.
+- BE-0.4 (catalog only): idempotent seed reads shared JSON: 49 ingredients, 92 menu items and recipes; preserves edits; advances PostgreSQL ID sequences.
+- BE-1.2: ingredients CRUD, inventory/status filters, purchases, physical counts, expiry suggestions using a same-weekday baseline; FEFO and ingredient row locks.
+- BE-1.3 (partial): menu/category CRUD, recipe replacement, atomic `POST /sales`; sales summary still pending.
+- BE-1.4: waste list/filter/create/delete, cost snapshots and exact batch restoration on deletion.
+- Validation: ruff + formatting; 13 tests pass on PostgreSQL 16, including concurrent stock deductions; migrations upgrade/check/downgrade/re-upgrade and API smoke check pass.
 
 **In progress / Next**
-- BE-0.1 → BE-0.4
+- BE-1.1: historical 90-day operational seed and S1–S8 tests (catalog only exists today).
+- BE-1.3: sales summary; BE-1.5/1.6: financial and consumption analytics.
+- BE-1.7 deployment, forecasting, recommendations, simulator, AI and IoT remain pending.
 
-**Changed** (contract additions, env vars, URLs)
-- 
+**Changed** (things FE must know)
+- Start instructions and implemented route inventory: `backend/README.md`. API contract is unchanged.
+- `/health`, `/settings`, `/ingredients`, `/menu-categories`, `/menu-items`, `/inventory`, `/inventory/expiring`, purchases/counts, waste and `POST /sales` can use live mode.
+- Catalog seed creates no stock/history. Record purchases before sales/waste. Counts are observations and do not overwrite batch stock.
+- Waste defaults to the last 30 days ending yesterday; explicitly include today in filters after creating today's entry.
+- Expiry demand is an estimate from recorded same-weekday history; no-history suggestions state that data is insufficient. `llm=unavailable`; `/demo/reset` and analytics are not implemented yet.
+- Unimplemented routes return contract-shaped 404 responses. CORS defaults to `http://localhost:5173`.
 
 **Questions for FE**
-- 
+- Please continue feature pages against the existing contract; no frontend files were changed in this branch.
 
 **Issues found in FE**
-- 
+- None added in this slice.
 
 ---
 
