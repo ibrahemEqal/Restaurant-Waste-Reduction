@@ -8,14 +8,7 @@ from app.config import get_settings
 from app.models import Batch, Recommendation, Sale, StockCount, WasteEntry
 from app.seed.history import plan_history, seed_history
 from app.services.inventory import TZ, aware, now
-from tests.conftest import client_context
 from tests.helpers import database
-
-
-@pytest.fixture(scope="module")
-def history_client():
-    with client_context(history=True) as test_client:
-        yield test_client
 
 
 def last(days):

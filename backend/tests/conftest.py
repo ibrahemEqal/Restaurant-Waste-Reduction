@@ -55,3 +55,9 @@ def client_context(history=False):
 def client():
     with client_context() as test_client:
         yield test_client
+
+
+@pytest.fixture(scope="module")
+def history_client():
+    with client_context(history=True) as test_client:
+        yield test_client

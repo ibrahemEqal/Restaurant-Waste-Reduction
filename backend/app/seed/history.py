@@ -10,9 +10,12 @@ from sqlalchemy import delete, select, text
 
 from app.errors import DomainError
 from app.models import (
+    Anomaly,
     Batch,
+    Conversation,
     Ingredient,
     MenuItem,
+    Message,
     RecipeItem,
     Recommendation,
     Restaurant,
@@ -208,6 +211,8 @@ def plan_history(today, ingredients, menu):
 
 def seed_history(db, today=None):
     """Seed only an empty operational database; never replace real or entered records."""
+    if db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(20261207)"))
     seed_catalog(db)
     for model in (Batch, Sale, StockCount, WasteEntry, Recommendation):
         if db.scalar(select(model.id).where(model.data_source != "seed").limit(1)) is not None:
@@ -445,6 +450,9 @@ def seed_history(db, today=None):
             )
         )
     db.flush()
+    from app.services.intelligence import detect
+
+    detect(db, data_source="seed")
 
 
 def reset_demo(db):
@@ -456,8 +464,11 @@ def reset_demo(db):
         db.execute(text("SELECT pg_advisory_xact_lock(20261207)"))
     list(db.scalars(select(Ingredient).order_by(Ingredient.id).with_for_update()))
     for model in (
+        Message,
+        Conversation,
         WasteAllocation,
         Recommendation,
+        Anomaly,
         WasteEntry,
         Sale,
         StockCount,

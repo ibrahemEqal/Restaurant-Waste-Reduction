@@ -32,7 +32,7 @@ VITE_API_MODE=live
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 ```
 
-Restart Vite after changing those values. The latest frontend contains feature pages; Dashboard, Consumption, Waste, Inventory and Sales now have real backend services to call. Endpoints outside the implemented list still return a contract-shaped 404. Authentication, branch isolation and the broader proposed business endpoints are separate work.
+Restart Vite after changing those values. The latest frontend contains feature pages; Dashboard, Consumption, Waste, Inventory and Sales now have real backend services to call. Endpoints outside the implemented list still return a contract-shaped 404. Authentication, branch isolation and the broader proposed business endpoints are separate work. Unsupported `branch_id` values are rejected with 422 rather than silently returning main-branch figures. Authorization headers are allowed for frontend compatibility but are not authentication in this demo scope.
 
 ## Implemented
 
@@ -47,6 +47,12 @@ Restart Vite after changing those values. The latest frontend contains feature p
 - `GET /analytics/consumption`, `/analytics/consumption/{ingredient_id}`
 - `GET /analytics/overview`, `/analytics/waste-trend`, `/analytics/waste-breakdown`
 - `POST /demo/reset` (demo mode only)
+- `GET /anomalies`, `/anomalies/{id}`; `PATCH /anomalies/{id}`, `POST /anomalies/run`
+- `GET /recommendations`, `PATCH /recommendations/{id}`, `POST /recommendations/{id}/measure`
+- `GET /forecast/demand`, `/forecast/ingredients`, `/forecast/accuracy`
+- `GET /recommendations/purchasing`, `POST /simulate`
+- `POST /advisor/chat`, `GET /advisor/suggestions`, `/advisor/conversations/{id}`
+- `POST /waste/parse` (draft only, never saves)
 
 Lists support `limit` (1–500) and `offset`. Waste filtering defaults to the last 30 complete days ending yesterday; pass `from` and `to` explicitly to include today's entries.
 
@@ -86,8 +92,32 @@ The test suite creates and drops its tables in that test database. Never point `
 
 Migrations can be checked with `uv run alembic check` after upgrading. The initial migration has explicit upgrade/downgrade operations; the app never creates tables on startup.
 
+## Intelligence and AI configuration
+
+Anomalies persist with fingerprints and reruns preserve manager decisions. Consumption detection requires measured counts and repeated weekday observations; it compares weekday mean variance against the across-weekday mean plus two standard deviations. Waste spikes evaluate each of the two recent weeks against its own preceding four weeks. Expiry risk uses the FEFO demand projection. Explanations describe possible causes, not proof. `cost_change` detection is not implemented yet. Detection runs when history is first seeded and explicitly through `/anomalies/run`; it is not a background scheduler.
+
+Recommendations transition pending → accepted → applied (or rejected, with reconsideration allowed). Repeating an action preserves timestamps. Measurement normally requires 14 complete days after application and before/after history; demo mode can normalize a shorter, nonempty after window. Results compare waste cost per day and scale the difference to 30 days; negative results represent deterioration. Automatic savings estimates explicitly assume 30% of recorded waste can be avoided and do not automatically change inventory or preparation.
+
+Forecasts currently serve `same_weekday_4week_baseline` only. XGBoost was cut from this slice; no trained-model claim is made. Future forecasts freeze the information boundary at today, and accuracy evaluates each target using only older observations. Prediction ranges use ±1.28 × historical residual standard deviation; they are heuristic, not calibrated guarantees. Sparse-history weekdays use a recent calendar-day mean, and items with no sales predict zero. Cold starts return `409` instead of fabricated forecasts. Forecast start must fall within the next year; horizons are 1–90 days.
+
+Purchasing projects eligible batches FEFO, subtracts stock that will expire unused, adds safety stock and rounds up to pack sizes. The simulator uses fractions (`-0.15` = −15%), samples up to 28 historical days, reports lost sales and stock-out risk, and separates profit from fixed operating expenses. Its safety-stock/expiry effect is an explicit linear assumption. These endpoints are read-only and do not place orders or modify stock. Stock-out risk is the share of sampled item-days with demand above preparation, not the probability that any item runs out. Missing usual-preparation quantities fall back to the observed demand for that historical sample.
+
+For real AI requests, set these **server-side** environment variables (do not put keys in frontend files or commits):
+
+```dotenv
+LLM_PROVIDER=openai
+LLM_MODEL=<your-enabled-tool-calling-model>
+LLM_API_KEY=<your-server-secret>
+```
+
+The adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and [function calling](https://developers.openai.com/api/docs/guides/function-calling). Only the OpenAI adapter is implemented today. No API key or model is bundled. No paid provider request was made during implementation; tests simulate HTTP responses, including tool calls, failures and invalid output.
+
+The advisor's allowlisted tools invoke actual analytics services; they cannot execute SQL or write operational data. Each answer includes sources and periods, and source labels disclose synthetic data. A bounded tool loop, overall time budget and numeric-output checks reject unsupported numeric answers with `503 llm_unavailable`. Numeric checks do not prove every semantic claim; source review remains necessary. Provider failures do not save orphan conversations. Conversations are scoped to the repository's current single-restaurant demo, not production tenant isolation. Health reports the provider's last observed success only when configuration exists; it does not make a paid probe.
+
+Waste parsing supports Arabic dialect, Western/Arabic digits, grams → kg, known aliases, ambiguous ingredients and incompatible units. Missing values are highlighted; a draft must be confirmed via `POST /waste`. The rules parser works without AI and is also the fallback when optional model extraction fails validation. Its confidence score is a heuristic, not a calibrated probability.
+
 ## Next slices
 
-Persisted anomaly detection and recommendation actions; forecasting/purchasing and simulator; then a tool-based AI advisor and IoT. The recommendation storage introduced here supports savings KPIs; its action endpoints are still pending. `open_anomalies` is currently 0 because detection is not implemented. `llm` reports `unavailable` until a real provider is integrated.
+IoT/device ingestion, imports, deployment, trained forecast comparison and the broader proposed business endpoints (auth/branches, suppliers, rescue, impact, budgets and knowledge). These routes are not supplied by this slice.
 
 This follows the repository's unauthenticated, single-restaurant demo scope. Keep it on a trusted demo environment until authentication and tenant isolation are added.

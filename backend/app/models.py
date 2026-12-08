@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Numeric, String, Text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base, UTCDateTime
@@ -152,3 +152,46 @@ class Recommendation(Base):
     result_note_ar: Mapped[str | None] = mapped_column(Text)
     result_note_en: Mapped[str | None] = mapped_column(Text)
     data_source: Mapped[str] = mapped_column(default="app")
+
+
+class Anomaly(Base):
+    __tablename__ = "anomalies"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    type: Mapped[str] = mapped_column(String(32))
+    severity: Mapped[str] = mapped_column(String(16))
+    ingredient_id: Mapped[int | None] = mapped_column(ForeignKey("ingredients.id"))
+    menu_item_id: Mapped[int | None] = mapped_column(ForeignKey("menu_items.id"))
+    period_from: Mapped[date] = mapped_column(Date)
+    period_to: Mapped[date] = mapped_column(Date)
+    metric_name: Mapped[str]
+    observed: Mapped[Decimal] = mapped_column(Numeric(16, 6))
+    expected: Mapped[Decimal] = mapped_column(Numeric(16, 6))
+    deviation_pct: Mapped[Decimal] = mapped_column(Numeric(16, 6))
+    unit: Mapped[str]
+    title_ar: Mapped[str] = mapped_column(Text)
+    title_en: Mapped[str] = mapped_column(Text)
+    explanation_ar: Mapped[str] = mapped_column(Text)
+    explanation_en: Mapped[str] = mapped_column(Text)
+    suggested_action_ar: Mapped[str] = mapped_column(Text)
+    suggested_action_en: Mapped[str] = mapped_column(Text)
+    evidence: Mapped[list] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(default="open")
+    detected_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    fingerprint: Mapped[str] = mapped_column(unique=True)
+
+
+class Conversation(Base):
+    __tablename__ = "advisor_conversations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+
+
+class Message(Base):
+    __tablename__ = "advisor_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("advisor_conversations.id"), index=True)
+    role: Mapped[str]
+    content: Mapped[str] = mapped_column(Text)
+    sources: Mapped[list | None] = mapped_column(JSON)
+    data: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())

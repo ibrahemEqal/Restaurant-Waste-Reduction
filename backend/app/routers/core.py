@@ -55,7 +55,14 @@ Offset = Annotated[int, Query(ge=0)]
 @router.get("/health", response_model=s.HealthOut)
 def health(db: DB):
     db.execute(text("SELECT 1"))
-    return {"status": "ok", "version": "0.1.0", "db": "ok", "llm": "unavailable"}
+    from app.ai.llm import observed_available
+
+    return {
+        "status": "ok",
+        "version": "0.1.0",
+        "db": "ok",
+        "llm": "ok" if observed_available() else "unavailable",
+    }
 
 
 @router.get("/settings", response_model=s.SettingsOut)

@@ -2,9 +2,9 @@ from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from app.models import Recommendation
+from app.models import Anomaly, Recommendation
 from app.services.catalog import money, name, ref
 from app.services.inventory import TZ, aware
 from app.services.ledger import FOOD, WEEKDAYS, ZERO, Ledger, date_range, midnight, period, ratio
@@ -266,6 +266,8 @@ def overview(db, start, end):
             }
             for r in top
         ],
-        "open_anomalies": 0,
+        "open_anomalies": db.scalar(
+            select(func.count()).select_from(Anomaly).where(Anomaly.status == "open")
+        ),
         "pending_recommendations": sum(r.status == "pending" for r in recommendations),
     }

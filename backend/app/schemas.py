@@ -438,3 +438,233 @@ class SalesSummaryOut(BaseModel):
 class ResetOut(BaseModel):
     status: Literal["ok"]
     seeded_at: datetime
+
+
+Severity = Literal["low", "medium", "high"]
+AnomalyStatus = Literal["open", "acknowledged", "resolved"]
+RecommendationStatus = Literal["pending", "accepted", "rejected", "applied"]
+
+
+class AnomalyPatch(Input):
+    status: AnomalyStatus
+
+
+class RecommendationPatch(Input):
+    status: Literal["accepted", "rejected", "applied"]
+
+
+class AnomalyMetric(BaseModel):
+    name: str
+    observed: float
+    expected: float
+    deviation_pct: float
+    unit: str
+
+
+class Evidence(BaseModel):
+    label: LocalizedText
+    value: float | str
+    unit: str | None
+
+
+class AnomalyOut(BaseModel):
+    id: int
+    type: Literal["consumption_spike", "waste_spike", "expiry_risk", "cost_change"]
+    severity: Severity
+    ingredient: IngredientRef | None
+    menu_item: MenuRef | None
+    period: Period
+    metric: AnomalyMetric
+    title: LocalizedText
+    explanation: LocalizedText
+    evidence: list[Evidence]
+    suggested_action: LocalizedText
+    recommendation_id: int | None
+    status: AnomalyStatus
+    detected_at: datetime
+
+
+class RunResult(BaseModel):
+    created: int
+    updated: int
+
+
+class RecommendationResult(BaseModel):
+    measured_at: datetime
+    actual_monthly_saving: float
+    note: LocalizedText
+
+
+class RecommendationOut(BaseModel):
+    id: int
+    type: Literal["reduce_prep", "use_expiring", "adjust_portion", "purchase", "menu_change"]
+    title: LocalizedText
+    body: LocalizedText
+    expected_monthly_saving: float
+    confidence: float
+    ingredient: IngredientRef | None
+    menu_item: MenuRef | None
+    anomaly_id: int | None
+    status: RecommendationStatus
+    created_at: datetime
+    decided_at: datetime | None
+    applied_at: datetime | None
+    result: RecommendationResult | None
+
+
+class ForecastRow(BaseModel):
+    date: date
+    menu_item: MenuRef
+    predicted_qty: float
+    lower: float
+    upper: float
+    usual_prep_qty: int | None
+    prep_suggestion: int | None
+
+
+class ForecastOut(BaseModel):
+    model: str
+    generated_at: datetime
+    rows: list[ForecastRow]
+
+
+class AccuracyPoint(BaseModel):
+    date: date
+    predicted: float
+    actual: float
+
+
+class AccuracyOut(BaseModel):
+    model: str
+    mape: float
+    baseline_mape: float
+    points: list[AccuracyPoint]
+
+
+class IngredientForecastRow(BaseModel):
+    ingredient: IngredientRef
+    required_qty: float
+    on_hand_qty: float
+    shortfall_qty: float
+
+
+class IngredientForecastOut(BaseModel):
+    rows: list[IngredientForecastRow]
+
+
+class PurchaseRow(BaseModel):
+    ingredient: IngredientRef
+    forecast_need: float
+    on_hand_qty: float
+    expiring_before_use: float
+    safety_stock: float
+    recommended_qty: float
+    est_cost: float
+    order_by_date: date | None
+    reason: LocalizedText
+
+
+class PurchasingOut(BaseModel):
+    horizon_days: int
+    rows: list[PurchaseRow]
+    total_cost: float
+
+
+class SimulateInput(Input):
+    menu_item_id: int | None = Field(default=None, gt=0)
+    prep_change_pct: float = Field(ge=-1, le=1)
+    portion_change_pct: float = Field(ge=-0.5, le=0.5)
+    safety_stock_change_pct: float = Field(ge=-1, le=1)
+    horizon_days: int = Field(default=30, ge=7, le=90)
+
+
+class SimMetrics(BaseModel):
+    revenue: float
+    food_cost: float
+    waste_cost: float
+    profit: float
+    stockout_risk: float
+    lost_sales_units: float
+
+
+class SimulateOut(BaseModel):
+    horizon_days: int
+    baseline: SimMetrics
+    scenario: SimMetrics
+    delta: SimMetrics
+    monthly_saving: float
+    risk_level: Severity
+    notes: list[LocalizedText]
+    assumptions: list[LocalizedText]
+
+
+class WasteParseInput(Input):
+    text: str = Field(min_length=1, max_length=2000)
+    lang: Literal["ar", "en"]
+
+
+class WasteDraft(BaseModel):
+    ingredient: IngredientRef | None
+    qty: float | None
+    unit: Unit | None
+    reason: WasteReason | None
+    stage: WasteStage | None
+    note: str | None
+    estimated_cost: float | None
+
+
+class WasteParseOut(BaseModel):
+    draft: WasteDraft
+    confidence: float
+    missing_fields: list[str]
+    parser: Literal["llm", "rules"]
+
+
+class AdvisorInput(Input):
+    message: str = Field(min_length=1, max_length=4000)
+    lang: Literal["ar", "en"]
+    conversation_id: int | None = Field(default=None, gt=0)
+
+
+class AdvisorSource(BaseModel):
+    kind: Literal["metric", "query", "anomaly", "forecast"]
+    label: LocalizedText
+    period: Period | None
+
+
+class AdvisorColumn(BaseModel):
+    key: str
+    label: LocalizedText
+    unit: str | None
+
+
+class AdvisorData(BaseModel):
+    kind: Literal["table", "bar", "line"]
+    title: LocalizedText
+    columns: list[AdvisorColumn]
+    rows: list[dict[str, str | float]]
+
+
+class AdvisorOut(BaseModel):
+    conversation_id: int
+    answer: str
+    sources: list[AdvisorSource]
+    data: AdvisorData | None
+    suggested_questions: list[str]
+
+
+class AdvisorMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str
+    sources: list[AdvisorSource] | None
+    data: AdvisorData | None
+    created_at: datetime
+
+
+class ConversationOut(BaseModel):
+    id: int
+    messages: list[AdvisorMessage]
+
+
+class SuggestionsOut(BaseModel):
+    questions: list[str]

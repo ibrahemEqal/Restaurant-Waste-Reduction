@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +9,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://waste:waste@localhost:5432/waste"
     cors_origins: str = "http://localhost:5173"
     demo_mode: bool = False
+    llm_provider: str = "openai"
+    llm_model: str = ""
+    llm_api_key: SecretStr = SecretStr("")
 
 
 @lru_cache

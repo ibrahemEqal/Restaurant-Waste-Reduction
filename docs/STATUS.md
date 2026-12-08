@@ -78,29 +78,30 @@ Contract version: **1.1.0**
 ## BE — Teammate
 
 **Implemented on `be/core-inventory`, PR #8 (pending review/merge)**
-- BE-0.1 → BE-0.4: FastAPI/Postgres/Alembic, bilingual API errors, CORS, shared catalog, `/health`, `/settings`.
-- BE-1.1: deterministic 90-day synthetic sales/purchases/counts/waste with balanced FEFO allocations; tests cover S1–S8; default seed is repeatable and refuses to overwrite entered/imported operations. `--catalog-only` preserves operations.
-- BE-1.2 → BE-1.4: inventory/expiry, purchases/counts, menu/recipes, sales write/summary and waste CRUD.
-- BE-1.5: overview KPIs with previous period, zero-filled trend, waste breakdown by ingredient/reason/stage/weekday/hour/menu item/shift.
-- BE-1.6: expected/actual consumption, recorded waste vs unexplained gap, measured/estimated quality, daily and weekday detail.
-- Recommendation storage supports estimated vs measured savings KPIs; seeded 309.60 ILS/month result is recomputed from before/after records. Action APIs remain pending.
-- `/demo/reset` restores catalog + history transactionally, only with `DEMO_MODE=true`.
-- Validation: 34 tests pass on PostgreSQL 16; ruff/formatting, migration upgrade/check/downgrade/re-upgrade, and API smoke checks pass. Five local overview requests measured 238–469 ms (development check, not production p95).
+- BE-0 / BE-1: FastAPI/Postgres/Alembic, shared catalog, 90-day balanced synthetic history (S1–S8), inventory/FEFO, sales, waste, consumption and financial analytics.
+- BE-2.1 (baseline scope): `/forecast/demand`, `/forecast/ingredients`, `/forecast/accuracy`; frozen information boundary and walk-forward evaluation. Model is `same_weekday_4week_baseline`; XGBoost comparison is deferred.
+- BE-2.2: `/recommendations/purchasing`, expiry-aware FEFO projection, safety stock, pack rounding and order-by dates; no inventory changes or automatic orders.
+- BE-2.3: persisted consumption/waste/expiry anomalies; `/anomalies`, detail/status changes and `/anomalies/run`; reruns deduplicate and preserve decisions. Seed runs detection automatically; overview counts actual open rows.
+- BE-2.4: recommendation list/actions/measurement. Pending → accepted → applied; invalid transitions and insufficient measurement history return 409. Repeated actions preserve timestamps.
+- BE-2.5: `/simulate` uses fractional changes and reports baseline/scenario/deltas, lost sales, stock-out risk and explicit assumptions.
+- BE-2.6: `/waste/parse` handles dialect, digits, grams, aliases, unit conflicts and missing fields. Optional structured LLM extraction validates before server pricing; failure falls back to rules. Parsing never saves.
+- BE-3.1: advisor API, conversations/suggestions, read-only analytics tool calls, server-derived sources/table data, synthetic-data labels, bounded loop/deadline and unsupported-number rejection. Provider HTTP is tested with simulated responses; no real API key/model is configured or live provider verified.
+- Validation: 55 tests pass on PostgreSQL 16; migration upgrade/check/downgrade/re-upgrade and API smoke checks pass; ruff and formatting pass. Provider HTTP tests are simulated, not live billing/availability tests.
 
 **In progress / Next**
-- BE-1.7 deployment; anomaly/recommendation actions, forecasting/purchasing, simulator, AI, IoT, imports and proposed business endpoints.
+- Configure a server-side LLM key/model for real-provider testing, then deployment. IoT, imports, trained model comparison and proposed auth/branches/business endpoints remain pending.
 
 **Changed** (things FE must know)
-- Updated to latest `main` frontend phases; no frontend/IoT files changed by BE.
-- Contract v1.2.0: additive `by=shift` accepted. Responses follow the existing FE analytics hooks. Dashboard, Consumption, Inventory, Waste and Sales can use live APIs.
-- Counts are observations; missing boundary counts project stock from prior counts + purchases − recipes − waste. The unexplained gap is not automatically waste.
-- Previous KPIs are null when the earlier window predates history. Estimated savings are a running total (previous/delta null). Measured savings strictly follow measurement timestamps in the requested period; unlike the current mock, results measured today are not included in a period ending yesterday.
-- Forecast accuracy is a walk-forward same-weekday baseline, not a trained model. No evaluation history returns 0; detection is not implemented yet, so `open_anomalies=0`.
-- `python -m app.seed` now loads synthetic operations; use `--catalog-only` for real-data setup. `/demo/reset` wipes/reseeds only when demo mode is enabled. Startup and scope notes: `backend/README.md`.
-- Default period ends yesterday; explicitly include today in waste filters after creating an entry. Source flags identify synthetic history via `settings.data_sources.seed`.
+- All core FE analytics/intelligence/forecast/purchasing/simulator/advisor routes now have matching APIs. No frontend/IoT code was changed by BE.
+- `LLM_PROVIDER=openai`, `LLM_MODEL`, `LLM_API_KEY` are backend-only. Missing/failed provider returns 503 `llm_unavailable`; parsing still works via rules. Health reflects last observed provider success, without a paid probe.
+- `DATA_MODEL.md` corrects the simulator's `/100` typo: percentages are fractions (`-0.15` = −15%), matching the unchanged API contract. It also records the exact statistical detection and baseline interval methods. A gap is not proof of waste/theft; savings/forecasts/simulations remain estimates.
+- Recommendation measurement needs complete before/after history. Demo mode may shorten a nonempty after window; results measured today stay outside periods ending yesterday.
+- Baseline demand requires sales history (409 otherwise); ranges are heuristic. AI numeric checks are a guard, not proof of semantic correctness. Sources disclose synthetic records.
+- The backend still supports one restaurant/branch: unknown `branch_id` values return 422 instead of incorrectly labeled figures. Authorization headers are accepted for FE compatibility, but do not provide authentication in the demo.
+- Contract remains v1.2.0 (shift breakdown accepted earlier). Startup, configuration, actual scope and validation instructions: `backend/README.md`.
 
 **Questions for FE**
-- Promote `shift` from the proposed breakdown type when convenient; it is accepted in contract v1.2. Remaining additive business proposals are not implemented in this slice.
+- The additional phase 5–7 business proposals are not implemented yet. Please keep their mock/live scope clear; they must not be represented as live services.
 
 **Issues found in FE**
 - None added in this slice.
