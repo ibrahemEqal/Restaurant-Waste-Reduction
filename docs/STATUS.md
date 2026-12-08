@@ -20,6 +20,7 @@ Contract version: **1.1.0**
 ## FE — Yousef
 
 **Done**
+- Phase 7 on mock (Tue 8 Dec, branch `fe/phase-7`): FE-7.1 branch switcher in the header + `/branches` ranked by waste % (demo branches B and C are labelled demo) · FE-7.2 `/login` (mock demo accounts owner/manager/kitchen), user menu + sign out, role comes from the account, `/users` (owner only: invite, change role, disable) · FE-7.3 `/portions` experimental photo portion check (dish + photo → estimated vs recipe grams, confidence, extra cost per plate) · FE-7.4 ESP32 + HX711 firmware in `iot/waste_scale/` (not compiled yet: no Arduino toolchain on this machine) · FE-7.5 landing page `/welcome`. Checked at 375 px in AR and EN.
 - Phase 6 on mock (Tue 8 Dec, branch `fe/phase-6`): FE-6.1 `/suppliers` (true cost per usable unit = price ÷ (1 − spoilage), scorecards; planted story: Valley Dairy mozzarella ₪36 with 12% spoilage vs Green Hills ₪38 with 3%) · FE-6.2 `/impact` (waste kg, CO₂e estimate per food group, rescued kg) · FE-6.3 `/rescue` (offer with 4 food-safety checks, reserve → collected takes stock out FEFO, partners) · FE-6.4 `/budget` (month budget, spend to date, projected month end, by category) · FE-6.5 `/knowledge` (8 bilingual SOP drafts) + advisor cites them as `document` sources linking to the page · FE-6.6 `/benchmarks`. Supplier and partner names are fictional. Checked at 375 px in AR and EN.
 - Phase 5 on mock (Tue 8 Dec, branch `fe/phase-5`): FE-5.1 `/menu` recipes + food cost per dish, add dish, edit recipe, hide/show · FE-5.2 menu engineering tab (`/analytics/menu-insights`, quadrants per menu section) · FE-5.3 `/entry`: receive delivery, stock count, record sales, new ingredient · FE-5.4 `/settings/import` (CSV per kind, row errors, partial, clear demo data) · FE-5.5 alerts bell + `/alerts` · FE-5.6 `/reports` day/week/month, print/PDF · FE-5.7 waste by shift/stage on `/insights`, expected waste + may-run-out on `/forecast`. Checked at 375 px in AR and EN.
 - Phase 4 drafts (Tue 8 Dec): pitch deck (12 slides, Arabic) https://claude.ai/artifact/AHHA8Q8hGLVTgMLL7XwSkJ and submission text https://claude.ai/artifact/RCvqXUY3AYJM3gU9maFVSH. BE: please fill the tech section of the submission text; the architecture slide is yours (PLAN Phase 4). Placeholders in [brackets]: team names, prices, links.
@@ -31,7 +32,6 @@ Contract version: **1.1.0**
 **In progress / Next**
 - FE-3.6: deploy to Vercel in `live` mode once BE has a URL (plus a `mock` deployment as the demo backup)
 - Checkpoints A/B/C: switch pages to `live` as BE endpoints deploy
-- Phase 7 on mock (multi-branch, users and roles, portion photos). Checkpoints still come first when BE has a URL.
 
 **Changed** (things BE must know)
 - Mocks for the proposed endpoints follow the shapes in `frontend/src/api/proposed.ts` (alerts, reports, waste forecast, `by=shift`: morning < 12:00, lunch 12–16, evening after). Matching them saves a round of changes; if BE picks other shapes, note it here and FE adapts.
@@ -45,6 +45,10 @@ Contract version: **1.1.0**
 - FE reads `data/seed/*.json` through the Vite alias `@seed`, so please keep those files' shape stable (or note changes here).
 - FE sends `Accept-Language: ar|en` on every request and shows `error.message_localized[lang]` when present.
 - Unmocked endpoints answer 501 in mock mode; in live mode FE calls `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`): please allow CORS from `http://localhost:5173`.
+- Phase 7 shapes are in `proposed.ts`: `Branch { id, name, city, is_demo }`, `BranchComparison { period, ranked_by: 'waste_pct', rows }`, `User { id, name, email, role: owner|manager|kitchen, branch_ids|null (null = all), status: active|invited|disabled, last_login_at }`, `LoginResponse { token, expires_at, user }`, `PortionEstimate { menu_item, estimated_g, recipe_g, diff_pct, status: ok|over|under, confidence, extra_cost_per_plate, model, experimental: true }`.
+- FE now sends `Authorization: Bearer <token>` when signed in, and `branch_id` as a query param on every call when a branch is picked, except branchless paths (`/health`, `/settings`, `/demo`, `/auth`, `/me`, `/users`, `/branches`, `/analytics/branches`, `/knowledge`, `/rescue/partners`, `/suppliers`, catalog). No branch picked = all branches. Signed out still works (demo mode); a 401/403 from `/me` clears the token.
+- Mock only: "all branches" = the main branch; demo branches B/C are fixed multiples of it. Demo users `*@demo.local` with password `demo` exist only in mock mode. Portion estimate in mock is a hash of the photo size (`model: mock-size-hash`), so it only demonstrates the flow.
+- Firmware posts `POST /iot/readings` with header `X-Device-Token` and body `{ device_id, weight_kg }` once a weight is stable (±5 g for 1.5 s). BE: please accept this (or tell me your shape) and give the scale a device token.
 - Stack notes: MSW is v3 (its option is `onUnhandledFrame`, not `onUnhandledRequest` as `PLAN.md` line 131 says); lint is oxlint, not ESLint; shadcn-style components are hand-written in `src/components/ui/`.
 
 **Requests for BE**
@@ -58,7 +62,7 @@ Contract version: **1.1.0**
   - `GET /budget?month`, `PUT /budget?month` `{ amount }` + `GET /analytics/budget?month` → `{ month, budget, spent_to_date, days_elapsed, days_in_month, projected_month_end, projected_variance, status: on_track|at_risk|over|no_budget, daily: [{ date, spend|null, cumulative|null, budget_line }], by_category }`.
   - `GET /knowledge?q`, `GET /knowledge/{id}` → `{ id, title, summary, tags, updated_at, body: LocalizedText (markdown: paragraphs, "- " lists, **bold**) }`; advisor `AdvisorSource.kind` adds `document` with `doc_id`.
   - `GET /analytics/benchmarks?from&to` → `{ period, segment, items: [{ metric: food_cost_pct|waste_pct|waste_per_meal|unexplained_pct, ours, unit, range_low, range_high, better, position, source, cited }] }`.
-  - Phase 7: `GET /branches` + optional `branch_id` query param everywhere; `POST /auth/login`, `GET /me`, `/users`; `POST /portions/estimate` (multipart image) → `{ menu_item_id, estimated_g, recipe_g, confidence }`.
+  - Phase 7: `GET /branches` → `Branch[]`; `GET /analytics/branches?from&to` → `BranchComparison`; optional `branch_id` on data endpoints. `POST /auth/login` `{ email, password }` → `LoginResponse` (401 `unauthorized`); `GET /me` → `User`; `GET /users`, `POST /users` `{ name, email, role, branch_ids }` (409 duplicate email), `PATCH /users/{id}` `{ role?, status?, branch_ids? }` (owner only, 403 otherwise; owner can't demote/disable self → 409). `POST /portions/estimate` multipart `menu_item_id` + `image` → `PortionEstimate`. `POST /iot/readings` from the device (see Changed).
 
 **Questions for BE**
 - `estimated_savings` in mock = expected saving of every recommendation not rejected and not yet measured; `realized_savings` = measured results in the period (a period ending yesterday also counts results measured today). Match this?
