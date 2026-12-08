@@ -33,6 +33,9 @@ import {
 import { ingredients, menuCategories, menuItems, restaurant } from './fixtures/seed'
 import { clearSeed, hasImported, createCount, createIngredient, createMenuItem, createPurchase, createSales, importCsv, isImportKind, menuInsights, patchMenuItem, putRecipe, salesSummary } from './catalog'
 import { alerts, markAlert, report, wasteForecast } from './operations'
+import { benchmarks, budgetAnalytics, getBudget, putBudget, supplierAnalytics, suppliers } from './business'
+import { createRescueOffer, impact, patchRescueOffer, rescueOffers, rescuePartners } from './impact'
+import { knowledgeDoc, knowledgeList } from './knowledge'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
 const route = (path: string) => `*/api/v1${path}`
@@ -328,6 +331,42 @@ export const handlers = [
   ),
 
   http.get(route('/forecast/waste'), ({ request }) => respond(() => wasteForecast(query(request).get('days')), 200, 350)),
+
+  // Phase 6: suppliers, impact, rescue, budget, knowledge base, benchmarks.
+  http.get(route('/suppliers'), () => respond(() => suppliers(), 200, 150)),
+
+  http.get(route('/analytics/suppliers'), ({ request }) => respond(() => supplierAnalytics(periodFrom(query(request))), 200, 400)),
+
+  http.get(route('/analytics/impact'), ({ request }) => respond(() => impact(periodFrom(query(request))), 200, 350)),
+
+  http.get(route('/rescue/partners'), () => respond(() => rescuePartners(), 200, 150)),
+
+  http.get(route('/rescue/offers'), ({ request }) => respond(() => rescueOffers(query(request).get('status')), 200, 200)),
+
+  http.post(route('/rescue/offers'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createRescueOffer(body), 201, 300)
+  }),
+
+  http.patch(route('/rescue/offers/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown; partner_id?: unknown }
+    return respond(() => patchRescueOffer(Number(params.id), body), 200, 200)
+  }),
+
+  http.get(route('/budget'), ({ request }) => respond(() => getBudget(query(request).get('month')), 200, 150)),
+
+  http.put(route('/budget'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { amount?: unknown }
+    return respond(() => putBudget(query(request).get('month'), body), 200, 250)
+  }),
+
+  http.get(route('/analytics/budget'), ({ request }) => respond(() => budgetAnalytics(query(request).get('month')), 200, 350)),
+
+  http.get(route('/knowledge'), ({ request }) => respond(() => ({ items: knowledgeList(query(request).get('q')) }), 200, 150)),
+
+  http.get(route('/knowledge/:id'), ({ params }) => respond(() => knowledgeDoc(String(params.id)), 200, 150)),
+
+  http.get(route('/analytics/benchmarks'), ({ request }) => respond(() => benchmarks(periodFrom(query(request))), 200, 300)),
 
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error

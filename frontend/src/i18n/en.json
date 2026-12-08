@@ -24,11 +24,18 @@
       "overview": "Overview",
       "operations": "Operations",
       "intelligence": "Intelligence",
-      "setup": "Setup"
+      "setup": "Setup",
+      "impact": "Impact"
     },
     "alerts": "Alerts",
     "entry": "Data entry",
-    "reports": "Reports"
+    "reports": "Reports",
+    "suppliers": "Suppliers",
+    "budget": "Budget",
+    "impact": "Environmental impact",
+    "rescue": "Food rescue",
+    "knowledge": "Knowledge base",
+    "benchmarks": "Benchmarks"
   },
   "role": {
     "label": "Role",
@@ -440,7 +447,8 @@
       "anomaly": "Alert",
       "forecast": "Forecast"
     },
-    "noPeriod": "All time"
+    "noPeriod": "All time",
+    "document": "Procedure"
   },
   "kitchen": {
     "title": "Log waste",
@@ -722,5 +730,146 @@
     "expected": "Expected",
     "realized": "Realized",
     "source": "Numbers from the WASTE database for this period · generated {{date}}"
+  },
+  "suppliers": {
+    "description": "Who delivers on time, how much of their stock spoils, and what each usable unit really costs.",
+    "compareTitle": "Same ingredient, different suppliers",
+    "compareBody": "A cheaper price can cost more once spoiled stock is counted.",
+    "formula": "True cost = price ÷ (1 − spoilage rate). Spoilage is the share of a supplier's deliveries later logged as expired or spoiled.",
+    "monthlyQty": "About per month:",
+    "share": "{{value}} of volume",
+    "best": "Best true cost",
+    "price": "Price",
+    "spoilage": "Spoilage",
+    "trueCost": "True cost",
+    "saving": "Buying all of it from the best supplier would likely save",
+    "estimate": "estimate, per month",
+    "alreadyBest": "Most of it already comes from the best supplier.",
+    "scorecardTitle": "Supplier scorecards",
+    "scorecardBody": "Value bought in the period, deliveries, and quality at receiving and in storage.",
+    "deliveries_one": "{{count}} delivery",
+    "deliveries_other": "{{count}} deliveries",
+    "onTime": "On time",
+    "rejection": "Rejected"
+  },
+  "impact": {
+    "description": "How much food was wasted, its estimated carbon footprint, and what donations kept out of the bin.",
+    "wasteKg": "Food wasted",
+    "co2e": "Estimated footprint",
+    "co2eUnit": "CO₂ equivalent",
+    "vsPrevious": "{{value}} vs previous period",
+    "rescued": "Food rescued",
+    "rescuedCo2": "≈ {{value}} CO₂e kept out of waste",
+    "toRescue": "Open food rescue",
+    "byIngredient": "Footprint by ingredient",
+    "byIngredientBody": "Estimated CO₂e of wasted food, largest first.",
+    "rowDetail": "{{kg}} wasted · {{group}} · {{factor}} kg CO₂e per kg",
+    "methodTitle": "How we estimate",
+    "methodBody": "Wasted kilograms × an average emission factor for that food group. Pieces are converted to kg (dough ball ≈ 0.25 kg, egg ≈ 0.06 kg) and litres count as 1 kg. These are estimates, not measurements.",
+    "source": "Factors:",
+    "noFactor": "No factor (counted in kg only)"
+  },
+  "rescue": {
+    "description": "Offer safe surplus food to local partners instead of throwing it away.",
+    "new": "New donation offer",
+    "pickedUp": "Donations collected",
+    "rescuedKg": "Food rescued",
+    "rescuedValue": "Value of rescued food",
+    "impactHint": "Totals are since the start. Collected donations also count as rescued food on",
+    "filter": "Filter offers",
+    "active": "Active",
+    "all": "All",
+    "none": "No offers here.",
+    "partners": "Partners",
+    "partner": "Partner",
+    "choosePartner": "Choose a partner…",
+    "partnerOptional": "Partner (optional)",
+    "anyPartner": "Any partner can reserve it",
+    "reserve": "Reserve",
+    "markPickedUp": "Mark collected",
+    "release": "Release",
+    "markExpired": "Mark expired",
+    "pickupBy": "pick up by {{time}}",
+    "pickedUpAt": "collected {{time}}",
+    "pickupByLabel": "Latest pickup time",
+    "fromExpiring": "Expiring soon and more than the forecast needs:",
+    "safetyTitle": "Food-safety checks",
+    "safetyRequired": "Tick every check before offering this food.",
+    "safetyLink": "Food-safety rules for donations",
+    "send": "Offer food",
+    "status": {
+      "open": "Open",
+      "reserved": "Reserved",
+      "picked_up": "Collected",
+      "expired": "Expired"
+    },
+    "kind": {
+      "charity": "Charity",
+      "community_kitchen": "Community kitchen",
+      "shelter": "Shelter"
+    },
+    "safety": {
+      "kept_cold": "Kept chilled at 0–4 °C (or hot above 60 °C) the whole time",
+      "within_date": "Still within its use-by date",
+      "sealed_labelled": "Packed and labelled with name, prep date and allergens",
+      "never_served": "Never served to a guest"
+    }
+  },
+  "budget": {
+    "description": "Food purchase budget for the month: spend so far, where the month is heading, and where the money goes.",
+    "edit": "Set budget",
+    "editTitle": "Budget for {{month}}",
+    "month": "Month",
+    "budget": "Budget",
+    "spent": "Spent so far",
+    "daysElapsed": "{{done}} of {{total}} days",
+    "projected": "Projected month end",
+    "projectedHint": "At the average daily spend so far",
+    "variance": "Projected vs budget",
+    "status": {
+      "on_track": "On track",
+      "at_risk": "Close to the limit",
+      "over": "Likely over budget",
+      "no_budget": "No budget set"
+    },
+    "chartTitle": "Spend through the month",
+    "chartBody": "Cumulative spend against an even plan for the budget",
+    "cumulative": "Spent to date",
+    "plan": "Even plan",
+    "byCategory": "Spend by category",
+    "byCategoryBody": "Share of this month's spend so far",
+    "source": "Spend = food cost of what was used (recipes + waste + unexplained loss), the same basis as actual food cost.",
+    "amount": "Monthly budget (₪)",
+    "suggested": "At the current pace the month ends near {{value}}."
+  },
+  "knowledge": {
+    "description": "The restaurant's own procedures. The advisor quotes them and links back here.",
+    "search": "Search procedures",
+    "none": "No procedures found.",
+    "updated": "Updated {{date}}",
+    "draft": "Draft",
+    "reviewNote": "Demo procedures with conservative food-safety values. Review them with the person in charge of food safety before using them.",
+    "askAdvisor": "Ask the advisor about it"
+  },
+  "benchmarks": {
+    "description": "Our numbers next to a reference range for similar restaurants.",
+    "segment": "Compared with:",
+    "lowerBetter": "Lower is better",
+    "higherBetter": "Higher is better",
+    "range": "Range {{low}} – {{high}}",
+    "barLabel": "Ours {{ours}}, range {{low}} to {{high}}",
+    "position": {
+      "better": "Better than range",
+      "within": "Within range",
+      "worse": "Above range"
+    },
+    "uncited": "Not cited yet",
+    "uncitedNote": "These ranges are placeholders for the demo. They will be replaced with figures from a published, cited source before anyone relies on them.",
+    "metric": {
+      "food_cost_pct": "Food cost % of sales",
+      "waste_pct": "Waste % of food cost",
+      "waste_per_meal": "Waste per meal",
+      "unexplained_pct": "Unexplained loss % of food cost"
+    }
   }
 }

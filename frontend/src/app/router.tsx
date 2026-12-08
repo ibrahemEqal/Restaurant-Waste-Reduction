@@ -21,6 +21,12 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/entry': () => import('@/features/entry/EntryPage').then((m) => ({ Component: m.EntryPage })),
   '/alerts': () => import('@/features/alerts/AlertsPage').then((m) => ({ Component: m.AlertsPage })),
   '/reports': () => import('@/features/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })),
+  '/suppliers': () => import('@/features/suppliers/SuppliersPage').then((m) => ({ Component: m.SuppliersPage })),
+  '/impact': () => import('@/features/impact/ImpactPage').then((m) => ({ Component: m.ImpactPage })),
+  '/rescue': () => import('@/features/rescue/RescuePage').then((m) => ({ Component: m.RescuePage })),
+  '/budget': () => import('@/features/budget/BudgetPage').then((m) => ({ Component: m.BudgetPage })),
+  '/knowledge': () => import('@/features/knowledge/KnowledgePage').then((m) => ({ Component: m.KnowledgePage })),
+  '/benchmarks': () => import('@/features/benchmarks/BenchmarksPage').then((m) => ({ Component: m.BenchmarksPage })),
 }
 
 // Pages reached from another page rather than the navigation.
