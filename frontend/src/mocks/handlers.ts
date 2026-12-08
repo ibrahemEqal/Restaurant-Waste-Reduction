@@ -36,6 +36,8 @@ import { alerts, markAlert, report, wasteForecast } from './operations'
 import { benchmarks, budgetAnalytics, getBudget, putBudget, supplierAnalytics, suppliers } from './business'
 import { createRescueOffer, impact, patchRescueOffer, rescueOffers, rescuePartners } from './impact'
 import { knowledgeDoc, knowledgeList } from './knowledge'
+import { branchComparison, branches, createUser, listUsers, login, patchUser, userFromAuth } from './organization'
+import { estimatePortion } from './portions'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
 const route = (path: string) => `*/api/v1${path}`
@@ -367,6 +369,37 @@ export const handlers = [
   http.get(route('/knowledge/:id'), ({ params }) => respond(() => knowledgeDoc(String(params.id)), 200, 150)),
 
   http.get(route('/analytics/benchmarks'), ({ request }) => respond(() => benchmarks(periodFrom(query(request))), 200, 300)),
+
+  // Phase 7: branches, sign-in and users, portion check.
+  http.get(route('/branches'), () => respond(() => branches(), 200, 150)),
+
+  http.get(route('/analytics/branches'), ({ request }) => respond(() => branchComparison(periodFrom(query(request))), 200, 400)),
+
+  http.post(route('/auth/login'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { email?: unknown; password?: unknown }
+    return respond(() => login(body), 200, 400)
+  }),
+
+  http.get(route('/me'), ({ request }) => respond(() => userFromAuth(request.headers.get('Authorization')), 200, 150)),
+
+  http.get(route('/users'), ({ request }) => respond(() => listUsers(request.headers.get('Authorization')), 200, 200)),
+
+  http.post(route('/users'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createUser(request.headers.get('Authorization'), body), 201, 300)
+  }),
+
+  http.patch(route('/users/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => patchUser(request.headers.get('Authorization'), Number(params.id), body), 200, 200)
+  }),
+
+  http.post(route('/portions/estimate'), async ({ request }) => {
+    const form = await request.formData().catch(() => null)
+    const image = form?.get('image')
+    const menuItemId = Number(form?.get('menu_item_id'))
+    return respond(() => estimatePortion(menuItemId, image instanceof File ? image : null), 200, 1200)
+  }),
 
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error

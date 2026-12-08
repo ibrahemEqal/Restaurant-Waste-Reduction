@@ -1,4 +1,5 @@
 import { currentLang } from '@/i18n'
+import { getSession } from './session'
 import type { ApiError, ApiErrorCode, LocalizedText } from './types'
 
 export type ApiMode = 'mock' | 'live'
@@ -39,8 +40,14 @@ type RequestOptions = {
   signal?: AbortSignal
 }
 
+/** Paths that are not about one branch's data, so they never get `branch_id`. */
+const BRANCHLESS = /^\/(health|settings|demo|auth|me|users|branches|analytics\/branches|knowledge|rescue\/partners|suppliers$|menu-categories|menu-items|ingredients(\/\d+)?$)/
+
 function buildUrl(path: string, query?: Query): string {
   const url = new URL(`${API_BASE}${path}`, window.location.origin)
+  // Proposed (STATUS → Requests for BE): an optional branch_id on every list and analytics call.
+  const { branchId } = getSession()
+  if (branchId !== null && !BRANCHLESS.test(path)) url.searchParams.set('branch_id', String(branchId))
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value))
   }
@@ -60,6 +67,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
       headers: {
         Accept: 'application/json',
         'Accept-Language': currentLang(),
+        ...(getSession().token ? { Authorization: `Bearer ${getSession().token}` } : {}),
         ...(opts.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
       },
       body: opts.body === undefined ? undefined : isForm ? (opts.body as FormData) : JSON.stringify(opts.body),

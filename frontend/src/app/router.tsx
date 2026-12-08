@@ -27,6 +27,9 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/budget': () => import('@/features/budget/BudgetPage').then((m) => ({ Component: m.BudgetPage })),
   '/knowledge': () => import('@/features/knowledge/KnowledgePage').then((m) => ({ Component: m.KnowledgePage })),
   '/benchmarks': () => import('@/features/benchmarks/BenchmarksPage').then((m) => ({ Component: m.BenchmarksPage })),
+  '/branches': () => import('@/features/branches/BranchesPage').then((m) => ({ Component: m.BranchesPage })),
+  '/users': () => import('@/features/users/UsersPage').then((m) => ({ Component: m.UsersPage })),
+  '/portions': () => import('@/features/portions/PortionsPage').then((m) => ({ Component: m.PortionsPage })),
 }
 
 // Pages reached from another page rather than the navigation.
@@ -43,6 +46,9 @@ const pageRoutes: RouteObject[] = allNavItems
   })
 
 export const router = createBrowserRouter([
+  // Full-screen pages outside the app shell.
+  { path: '/login', lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })) },
+  { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',
     Component: AppShell,

@@ -23,6 +23,9 @@ import {
   Target,
   Truck,
   Wallet,
+  Building2,
+  Camera,
+  Users,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -31,6 +34,8 @@ export type NavItem = {
   icon: LucideIcon
   /** Plan task that builds this page (docs/PLAN.md). */
   task: string
+  /** Shown only to a signed-in owner (F29). */
+  ownerOnly?: boolean
 }
 
 export type NavGroup = { labelKey: string; items: NavItem[] }
@@ -43,6 +48,7 @@ export const managerNav: NavGroup[] = [
       { path: '/alerts', labelKey: 'nav.alerts', icon: Bell, task: 'FE-5.5' },
       { path: '/insights', labelKey: 'nav.insights', icon: Lightbulb, task: 'FE-2.2' },
       { path: '/reports', labelKey: 'nav.reports', icon: FileText, task: 'FE-5.6' },
+      { path: '/branches', labelKey: 'nav.branches', icon: Building2, task: 'FE-7.1' },
     ],
   },
   {
@@ -64,6 +70,7 @@ export const managerNav: NavGroup[] = [
       { path: '/simulator', labelKey: 'nav.simulator', icon: SlidersHorizontal, task: 'FE-2.5' },
       { path: '/advisor', labelKey: 'nav.advisor', icon: Bot, task: 'FE-3.1' },
       { path: '/benchmarks', labelKey: 'nav.benchmarks', icon: Target, task: 'FE-6.6' },
+      { path: '/portions', labelKey: 'nav.portions', icon: Camera, task: 'FE-7.3' },
     ],
   },
   {
@@ -78,6 +85,7 @@ export const managerNav: NavGroup[] = [
     items: [
       { path: '/menu', labelKey: 'nav.menu', icon: UtensilsCrossed, task: 'FE-5.1' },
       { path: '/knowledge', labelKey: 'nav.knowledge', icon: BookOpen, task: 'FE-6.5' },
+      { path: '/users', labelKey: 'nav.users', icon: Users, task: 'FE-7.2', ownerOnly: true },
       { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
     ],
   },
@@ -87,6 +95,7 @@ export const kitchenNav: NavItem[] = [
   { path: '/kitchen', labelKey: 'nav.kitchen', icon: ChefHat, task: 'FE-3.2' },
   { path: '/kitchen/scale', labelKey: 'nav.scale', icon: Scale, task: 'FE-3.3' },
   { path: '/kitchen/expiring', labelKey: 'nav.expiring', icon: Clock, task: 'FE-1.2' },
+  { path: '/portions', labelKey: 'nav.portionsShort', icon: Camera, task: 'FE-7.3' },
   { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
 ]
 

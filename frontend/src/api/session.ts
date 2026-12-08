@@ -1,0 +1,42 @@
+import { useSyncExternalStore } from 'react'
+
+/**
+ * What every request carries besides its own params: the signed-in token (F29)
+ * and the chosen branch (F28). Kept in localStorage so a reload keeps both.
+ */
+export type Session = { token: string | null; branchId: number | null }
+
+const TOKEN_KEY = 'waste.token'
+const BRANCH_KEY = 'waste.branch'
+
+function read(): Session {
+  const branch = Number(localStorage.getItem(BRANCH_KEY))
+  return { token: localStorage.getItem(TOKEN_KEY), branchId: Number.isInteger(branch) && branch > 0 ? branch : null }
+}
+
+let session = read()
+const listeners = new Set<() => void>()
+
+function update(next: Partial<Session>) {
+  session = { ...session, ...next }
+  if (session.token) localStorage.setItem(TOKEN_KEY, session.token)
+  else localStorage.removeItem(TOKEN_KEY)
+  if (session.branchId) localStorage.setItem(BRANCH_KEY, String(session.branchId))
+  else localStorage.removeItem(BRANCH_KEY)
+  for (const listener of listeners) listener()
+}
+
+export const getSession = (): Session => session
+export const setToken = (token: string | null) => update({ token })
+/** null = all branches (the API's default when `branch_id` is left out). */
+export const setBranchId = (branchId: number | null) => update({ branchId })
+
+export function useSession(): Session {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => session,
+  )
+}
