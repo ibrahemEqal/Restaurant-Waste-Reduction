@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw'
-import type { ApiError, Health, MenuCategory, Settings, SimulateRequest, StockStatus, WasteCreate } from '@/api/types'
+import type { ApiError, Health, IotAssign, MenuCategory, Settings, SimulateRequest, StockStatus, WasteCreate } from '@/api/types'
 import {
   breakdown,
   createWaste,
@@ -14,6 +14,7 @@ import {
   wasteList,
 } from './engine'
 import { addDays, db, HISTORY_DAYS, resetState } from './fixtures/history'
+import { advisorChat, advisorSuggestions, assignReading, discardReading, getConversation, iotReadings, parseWaste, simulateReading } from './assistant'
 import {
   anomalies,
   consumption,
@@ -129,6 +130,31 @@ export const handlers = [
     return deleteWaste(Number(params.id)) ? new HttpResponse(null, { status: 204 }) : notFound(`Waste entry ${String(params.id)} not found`)
   }),
 
+  http.post(route('/waste/parse'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { text?: unknown; lang?: unknown }
+    return respond(() => parseWaste(body), 200, 600)
+  }),
+
+  // ---------- 6. IoT scale ----------
+  http.get(route('/iot/readings'), ({ request }) =>
+    respond(() => {
+      const items = iotReadings(query(request).get('status'))
+      return { items, total: items.length }
+    }, 200, 120),
+  ),
+
+  http.post(route('/iot/readings/:id/assign'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<IotAssign>
+    return respond(() => assignReading(Number(params.id), body), 201, 300)
+  }),
+
+  http.post(route('/iot/readings/:id/discard'), ({ params }) => respond(() => discardReading(Number(params.id)), 200, 200)),
+
+  http.post(route('/iot/simulate'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { weight_kg?: unknown }
+    return respond(() => simulateReading(body.weight_kg), 201, 300)
+  }),
+
   // ---------- 7. Analytics ----------
   http.get(route('/analytics/overview'), ({ request }) =>
     respond(() => ({ ...overview(periodFrom(query(request))), open_anomalies: openAnomalyCount() }), 200, 350),
@@ -207,6 +233,16 @@ export const handlers = [
     const body = (await request.json().catch(() => ({}))) as Partial<SimulateRequest>
     return respond(() => simulate(body), 200, 500)
   }),
+
+  // ---------- 12. Advisor ----------
+  http.post(route('/advisor/chat'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { message?: unknown; lang?: unknown; conversation_id?: unknown }
+    return respond(() => advisorChat(body), 200, 1200)
+  }),
+
+  http.get(route('/advisor/conversations/:id'), ({ params }) => respond(() => getConversation(Number(params.id)))),
+
+  http.get(route('/advisor/suggestions'), ({ request }) => respond(() => advisorSuggestions(query(request).get('lang')), 200, 150)),
 
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error

@@ -12,6 +12,11 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/forecast': () => import('@/features/forecast/ForecastPage').then((m) => ({ Component: m.ForecastPage })),
   '/purchasing': () => import('@/features/purchasing/PurchasingPage').then((m) => ({ Component: m.PurchasingPage })),
   '/simulator': () => import('@/features/simulator/SimulatorPage').then((m) => ({ Component: m.SimulatorPage })),
+  '/advisor': () => import('@/features/advisor/AdvisorPage').then((m) => ({ Component: m.AdvisorPage })),
+  '/kitchen': () => import('@/features/kitchen/KitchenPage').then((m) => ({ Component: m.KitchenPage })),
+  '/kitchen/scale': () => import('@/features/kitchen/ScalePage').then((m) => ({ Component: m.ScalePage })),
+  '/kitchen/expiring': () => import('@/features/kitchen/KitchenExpiringPage').then((m) => ({ Component: m.KitchenExpiringPage })),
+  '/settings': () => import('@/features/settings/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
 }
 
 // Pages not built yet render a placeholder naming their plan task.

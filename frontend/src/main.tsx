@@ -13,6 +13,11 @@ async function enableMocks() {
   await worker.start({ onUnhandledFrame: 'bypass', quiet: true })
 }
 
+// The offline shell is for the installed app on live data; mock mode keeps MSW's worker instead.
+if (API_MODE === 'live') {
+  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
+}
+
 void enableMocks().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ApiModeBadge } from '@/components/common/ApiModeBadge'
+import { InstallHint } from '@/components/common/InstallHint'
 import { LangToggle } from '@/components/common/LangToggle'
 import { RoleSwitch } from '@/components/common/RoleSwitch'
 import { Button } from '@/components/ui/button'
@@ -127,6 +128,7 @@ function KitchenShell() {
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-28">
         <Outlet />
       </main>
+      <InstallHint />
       <nav
         aria-label={t('role.kitchen')}
         className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface"

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../client'
-import type { WasteCreate, WasteEntry, WasteList, WasteQuery } from '../types'
+import type { WasteCreate, WasteEntry, WasteList, WasteParseResult, WasteQuery } from '../types'
 
 export function useWasteList(query: WasteQuery) {
   return useQuery({
@@ -11,7 +11,7 @@ export function useWasteList(query: WasteQuery) {
 }
 
 /** Waste changes stock and every number built on it. */
-function invalidateAfterWaste(client: QueryClient) {
+export function invalidateAfterWaste(client: QueryClient) {
   for (const key of ['waste', 'overview', 'waste-breakdown', 'waste-trend', 'consumption', 'inventory']) {
     void client.invalidateQueries({ queryKey: [key] })
   }
@@ -30,5 +30,12 @@ export function useDeleteWaste() {
   return useMutation({
     mutationFn: (id: number) => api<void>(`/waste/${id}`, { method: 'DELETE' }),
     onSuccess: () => invalidateAfterWaste(client),
+  })
+}
+
+/** Turns free text (typed or spoken) into a draft. It does not save anything. */
+export function useParseWaste() {
+  return useMutation({
+    mutationFn: (body: { text: string; lang: 'ar' | 'en' }) => api<WasteParseResult>('/waste/parse', { method: 'POST', body }),
   })
 }
