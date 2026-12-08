@@ -29,6 +29,7 @@ Contract version: **1.1.0**
 **In progress / Next**
 - FE-3.6: deploy to Vercel in `live` mode once BE has a URL (plus a `mock` deployment as the demo backup)
 - Checkpoints A/B/C: switch pages to `live` as BE endpoints deploy
+- Phase 5 now on mock (FE-5.1 menu & recipes → FE-5.7 shift patterns), then phases 6–7 (PLAN.md). Checkpoints still come first when BE has a URL.
 
 **Changed** (things BE must know)
 - The PWA service worker never caches `/api/*`; it registers only when `VITE_API_MODE=live`.
@@ -39,7 +40,17 @@ Contract version: **1.1.0**
 - Stack notes: MSW is v3 (its option is `onUnhandledFrame`, not `onUnhandledRequest` as `PLAN.md` line 131 says); lint is oxlint, not ESLint; shadcn-style components are hand-written in `src/components/ui/`.
 
 **Requests for BE**
-- 
+- Scope grew (PRD 1.1, PLAN phases 5–7): every concept-doc feature gets built. Proposed **additive** endpoints below; FE mocks them now. Please add to the contract (or reply here with a different shape):
+  - `GET /alerts?status=unread|all` → `Paginated<{ id, type: expiring|low_stock|anomaly|forecast_shortfall|budget, severity, title: LocalizedText, link, created_at, read }>`; `PATCH /alerts/{id}` `{ read: true }`.
+  - `GET /reports/summary?period=day|week|month&date` → overview KPIs + previous period + top losses + anomalies + recommendations for the period.
+  - `GET /analytics/waste-breakdown?by=shift` (morning/lunch/evening); overview adds `inventory_turnover`; `GET /forecast/waste?days=7` → expected waste cost per day + `stockout_risk` items.
+  - `GET /suppliers`, `GET /analytics/suppliers?from&to` → per supplier: avg unit cost, spoilage_rate, true_cost_per_usable_unit, on_time_rate, rejection_rate.
+  - `GET /analytics/impact?from&to` → `{ waste_kg, co2e_kg, factors: [{ ingredient_id, factor, source }], rescued_kg, delta }`.
+  - `/rescue/offers` (GET, POST, PATCH status: open|reserved|picked_up|expired) and `GET /rescue/partners`.
+  - `GET/PUT /budget` `{ month, food_cost_budget }` + `GET /analytics/budget?month`.
+  - Advisor `AdvisorSource.type` adds `document` (RAG); `GET /knowledge` docs list.
+  - `GET /analytics/benchmarks` → `[{ metric, ours, range_low, range_high, source }]`.
+  - Phase 7: `GET /branches` + optional `branch_id` query param everywhere; `POST /auth/login`, `GET /me`, `/users`; `POST /portions/estimate` (multipart image) → `{ menu_item_id, estimated_g, recipe_g, confidence }`.
 
 **Questions for BE**
 - `estimated_savings` in mock = expected saving of every recommendation not rejected and not yet measured; `realized_savings` = measured results in the period (a period ending yesterday also counts results measured today). Match this?
