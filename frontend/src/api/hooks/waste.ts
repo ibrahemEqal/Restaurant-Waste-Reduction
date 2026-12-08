@@ -12,7 +12,7 @@ export function useWasteList(query: WasteQuery) {
 
 /** Waste changes stock and every number built on it. */
 export function invalidateAfterWaste(client: QueryClient) {
-  for (const key of ['waste', 'overview', 'waste-breakdown', 'waste-trend', 'consumption', 'inventory']) {
+  for (const key of ['waste', 'overview', 'waste-breakdown', 'waste-trend', 'consumption', 'inventory', 'alerts', 'reports', 'menu-insights', 'forecast', 'purchasing']) {
     void client.invalidateQueries({ queryKey: [key] })
   }
 }

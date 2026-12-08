@@ -20,6 +20,7 @@ Contract version: **1.1.0**
 ## FE — Yousef
 
 **Done**
+- Phase 5 on mock (Tue 8 Dec, branch `fe/phase-5`): FE-5.1 `/menu` recipes + food cost per dish, add dish, edit recipe, hide/show · FE-5.2 menu engineering tab (`/analytics/menu-insights`, quadrants per menu section) · FE-5.3 `/entry`: receive delivery, stock count, record sales, new ingredient · FE-5.4 `/settings/import` (CSV per kind, row errors, partial, clear demo data) · FE-5.5 alerts bell + `/alerts` · FE-5.6 `/reports` day/week/month, print/PDF · FE-5.7 waste by shift/stage on `/insights`, expected waste + may-run-out on `/forecast`. Checked at 375 px in AR and EN.
 - Phase 4 drafts (Tue 8 Dec): pitch deck (12 slides, Arabic) https://claude.ai/artifact/AHHA8Q8hGLVTgMLL7XwSkJ and submission text https://claude.ai/artifact/RCvqXUY3AYJM3gU9maFVSH. BE: please fill the tech section of the submission text; the architecture slide is yours (PLAN Phase 4). Placeholders in [brackets]: team names, prices, links.
 - FE-3.1 → FE-3.5 (Tue 8 Dec, on mock): Advisor (`POST /advisor/chat`, `GET /advisor/suggestions`; markdown answer, `data` as table/bar/line, source chips with period + SQL, follow-ups), Kitchen quick log (top-wasted buttons, text + Web Speech `ar-PS`→`ar`/`en-US` → `POST /waste/parse` → confirm → `POST /waste` with `source` `nlp`/`voice`, undo), Scale (`GET /iot/readings?status=pending` every 2 s, `POST /iot/simulate`, `assign` with `qty_override` for pcs, `discard`), Settings (language, role, mode, health, data range/sources, `POST /demo/reset` with confirm), PWA (manifest + icons from the logo, iOS install hint, offline shell registered in `live` mode only). Mock advisor answers are built from the same mock analytics numbers.
 - FE-2.1 → FE-2.5 (Mon 7 Dec, on mock): Consumption (`/analytics/consumption`, `/analytics/consumption/{id}` with daily + weekday charts), Insights (`GET/PATCH /anomalies`, `GET/PATCH /recommendations`, `POST /recommendations/{id}/measure`; realized vs estimated totals from overview), Forecast (`/forecast/demand`, `/forecast/accuracy`, `/forecast/ingredients`), Purchasing (`/recommendations/purchasing?days=3|7`), Simulator (`POST /simulate` with presets). Mocks plant S1 (mozzarella Thursday +22%, anomaly + rec), S3 (ravioli expiry anomaly), S4 (arugula waste spike), S6 (applied rec with result). Checked ar/en, 375 px and 1280 px.
@@ -29,9 +30,11 @@ Contract version: **1.1.0**
 **In progress / Next**
 - FE-3.6: deploy to Vercel in `live` mode once BE has a URL (plus a `mock` deployment as the demo backup)
 - Checkpoints A/B/C: switch pages to `live` as BE endpoints deploy
-- Phase 5 now on mock (FE-5.1 menu & recipes → FE-5.7 shift patterns), then phases 6–7 (PLAN.md). Checkpoints still come first when BE has a URL.
+- Phase 6 on mock (FE-6.1 suppliers → FE-6.6 benchmarks), then phase 7. Checkpoints still come first when BE has a URL.
 
 **Changed** (things BE must know)
+- Mocks for the proposed endpoints follow the shapes in `frontend/src/api/proposed.ts` (alerts, reports, waste forecast, `by=shift`: morning < 12:00, lunch 12–16, evening after). Matching them saves a round of changes; if BE picks other shapes, note it here and FE adapts.
+- FE calls `POST /anomalies/run` after a committed import (contract §13). Menu engineering classifies within each menu section (70% popularity rule, margin per plate vs section average).
 - The PWA service worker never caches `/api/*`; it registers only when `VITE_API_MODE=live`.
 - FE sends `/iot/simulate` with `{}` (no weight) for a random reading and with `{ weight_kg }` otherwise.
 - FE reads `data/seed/*.json` through the Vite alias `@seed`, so please keep those files' shape stable (or note changes here).

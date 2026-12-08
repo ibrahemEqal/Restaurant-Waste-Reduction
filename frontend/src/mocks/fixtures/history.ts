@@ -5,7 +5,7 @@
  * BE builds the real dataset; this only has to tell the same story in mock mode.
  */
 import type { MenuCategory, Recommendation, WasteEntry, WasteReason, WasteSource, WasteStage } from '@/api/types'
-import { ingredientById, ingredientId, ingredientRef, ingredients, menuItems, weekdayDemand } from './seed'
+import { ingredientById, ingredientId, ingredientRef, ingredients, menuItems, resetCatalog, weekdayDemand } from './seed'
 
 export const HISTORY_DAYS = 90
 
@@ -442,5 +442,6 @@ export function buildState(): MockState {
 export const db: { state: MockState } = { state: buildState() }
 
 export function resetState() {
+  resetCatalog()
   db.state = buildState()
 }

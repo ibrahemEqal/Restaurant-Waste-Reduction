@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { AlertsBell } from '@/components/common/AlertsBell'
 import { ApiModeBadge } from '@/components/common/ApiModeBadge'
 import { InstallHint } from '@/components/common/InstallHint'
 import { LangToggle } from '@/components/common/LangToggle'
@@ -67,7 +68,7 @@ function ManagerShell() {
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto bg-brand-800 p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh print:hidden! w-64 shrink-0 flex-col gap-8 overflow-y-auto bg-brand-800 p-5 lg:flex">
         <Brand />
         <SidebarNav />
       </aside>
@@ -93,7 +94,7 @@ function ManagerShell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-cream-50/90 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 print:hidden border-b border-line bg-cream-50/90 px-4 backdrop-blur md:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setDrawerOpen(true)} aria-label={t('common.openMenu')}>
             <Menu className="size-5" aria-hidden />
           </Button>
@@ -101,12 +102,16 @@ function ManagerShell() {
             <img src="/logo.png" alt={t('app.restaurant')} className="size-8 rounded-lg" />
           </div>
           <div className="ms-auto flex items-center gap-2">
-            <ApiModeBadge />
+            <AlertsBell />
+            {/* Settings shows the data mode too, so phones skip the badge to keep the header on one line. */}
+            <span className="hidden sm:inline-flex">
+              <ApiModeBadge />
+            </span>
             <RoleSwitch />
             <LangToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-8">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-8 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

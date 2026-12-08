@@ -24,6 +24,7 @@ import type {
   WasteStage,
   WasteTrend,
 } from '@/api/types'
+import type { ProposedBreakdownBy, Shift } from '@/api/proposed'
 import {
   addDays,
   averageUsage,
@@ -184,17 +185,25 @@ export function overview(p: Period): Overview {
 }
 
 // ---------- breakdown & trend ----------
-const BREAKDOWNS: ReadonlySet<BreakdownBy> = new Set(['ingredient', 'reason', 'stage', 'weekday', 'hour', 'menu_item'])
+const BREAKDOWNS: ReadonlySet<ProposedBreakdownBy> = new Set(['ingredient', 'reason', 'stage', 'weekday', 'hour', 'menu_item', 'shift'])
 
-export function parseBreakdownBy(value: string | null): BreakdownBy {
-  const by = (value ?? 'ingredient') as BreakdownBy
+// Proposed `by=shift` (STATUS → Requests for BE): morning before 12:00, lunch 12–16, evening after.
+export const SHIFTS: Record<Shift, LocalizedText> = {
+  morning: { ar: 'الصبح', en: 'Morning' },
+  lunch: { ar: 'الغدا', en: 'Lunch' },
+  evening: { ar: 'المسا', en: 'Evening' },
+}
+export const shiftOf = (hour: number): Shift => (hour < 12 ? 'morning' : hour < 16 ? 'lunch' : 'evening')
+
+export function parseBreakdownBy(value: string | null): ProposedBreakdownBy {
+  const by = (value ?? 'ingredient') as ProposedBreakdownBy
   if (!BREAKDOWNS.has(by)) throw validation(`Unknown breakdown ${value}`, 'نوع التقسيم مش معروف', 'Unknown breakdown', { by: value })
   return by
 }
 
 type Group = { key: string; label: LocalizedText; qty: number; cost: number; count: number; order: number }
 
-export function breakdown(p: Period, by: BreakdownBy): WasteBreakdown {
+export function breakdown(p: Period, by: ProposedBreakdownBy): WasteBreakdown {
   const waste = wasteIn(p)
   const total = waste.reduce((s, w) => s + w.cost, 0)
   const groups = new Map<string, Group>()
@@ -223,6 +232,10 @@ export function breakdown(p: Period, by: BreakdownBy): WasteBreakdown {
       if (by === 'ingredient') add(String(w.ingredient.id), w.ingredient.name, w.qty, w.cost, w.ingredient.id)
       else if (by === 'reason') add(w.reason, REASONS[w.reason], 0, w.cost, 0)
       else if (by === 'stage') add(w.stage, STAGES[w.stage], 0, w.cost, 0)
+      else if (by === 'shift') {
+        const shift = shiftOf(Number(w.logged_at.slice(11, 13)))
+        add(shift, SHIFTS[shift], 0, w.cost, ['morning', 'lunch', 'evening'].indexOf(shift))
+      }
       else if (by === 'weekday') {
         const dow = weekdayOf(w.logged_at.slice(0, 10))
         add(String(dow), WEEKDAYS[dow] ?? WEEKDAYS[0]!, 0, w.cost, dow)
@@ -234,7 +247,7 @@ export function breakdown(p: Period, by: BreakdownBy): WasteBreakdown {
     }
   }
 
-  const natural = by === 'weekday' || by === 'hour'
+  const natural = by === 'weekday' || by === 'hour' || by === 'shift'
   const rows: BreakdownRow[] = [...groups.values()]
     .sort((a, b) => (natural ? a.order - b.order : b.cost - a.cost))
     .map((g) => ({
@@ -245,7 +258,7 @@ export function breakdown(p: Period, by: BreakdownBy): WasteBreakdown {
       share: total ? Math.round((g.cost / total) * 1000) / 1000 : 0,
       count: Math.round(g.count),
     }))
-  return { period: p, by, rows, total_cost: round2(total) }
+  return { period: p, by: by as BreakdownBy, rows, total_cost: round2(total) }
 }
 
 export function trend(p: Period, interval: 'day' | 'week'): WasteTrend {
