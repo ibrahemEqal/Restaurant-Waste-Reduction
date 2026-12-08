@@ -2,9 +2,14 @@ import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { AlertsBell } from '@/components/common/AlertsBell'
+import { BranchNotice } from '@/components/common/BranchNotice'
+import { BranchSwitcher } from '@/components/common/BranchSwitcher'
 import { ApiModeBadge } from '@/components/common/ApiModeBadge'
+import { InstallHint } from '@/components/common/InstallHint'
 import { LangToggle } from '@/components/common/LangToggle'
 import { RoleSwitch } from '@/components/common/RoleSwitch'
+import { UserMenu } from '@/components/common/UserMenu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { kitchenNav, managerNav } from '../nav'
@@ -25,9 +30,11 @@ function Brand({ compact = false }: { compact?: boolean }) {
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
+  const { isOwner } = useRole()
+  const groups = managerNav.map((g) => ({ ...g, items: g.items.filter((item) => !item.ownerOnly || isOwner) }))
   return (
     <nav className="flex flex-col gap-6" aria-label={t('nav.dashboard')}>
-      {managerNav.map((group) => (
+      {groups.map((group) => (
         <div key={group.labelKey}>
           <div className="mb-2 px-3 text-xs font-semibold text-cream-600">{t(group.labelKey)}</div>
           <ul className="flex flex-col gap-1">
@@ -66,7 +73,7 @@ function ManagerShell() {
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 overflow-y-auto bg-brand-800 p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh print:hidden! w-64 shrink-0 flex-col gap-8 overflow-y-auto bg-brand-800 p-5 lg:flex">
         <Brand />
         <SidebarNav />
       </aside>
@@ -86,31 +93,44 @@ function ManagerShell() {
                 <X className="size-5" aria-hidden />
               </Button>
             </div>
+            <BranchSwitcher onBrand />
             <SidebarNav onNavigate={() => setDrawerOpen(false)} />
           </div>
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-cream-50/90 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 print:hidden border-b border-line bg-cream-50/90 px-4 backdrop-blur md:px-8">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setDrawerOpen(true)} aria-label={t('common.openMenu')}>
             <Menu className="size-5" aria-hidden />
           </Button>
           <div className="lg:hidden">
             <img src="/logo.png" alt={t('app.restaurant')} className="size-8 rounded-lg" />
           </div>
+          <BranchSwitcher className="hidden w-56 md:flex" />
           <div className="ms-auto flex items-center gap-2">
-            <ApiModeBadge />
-            <RoleSwitch />
+            <AlertsBell />
+            {/* Settings shows the data mode too, so phones skip the badge to keep the header on one line. */}
+            <span className="hidden sm:inline-flex">
+              <ApiModeBadge />
+            </span>
+            <Account />
             <LangToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-8">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 p-4 md:p-8 print:max-w-none print:p-0">
+          <BranchNotice />
           <Outlet />
         </main>
       </div>
     </div>
   )
+}
+
+/** Signed in: the user menu. Demo mode: the role switch. */
+function Account({ onBrand = false }: { onBrand?: boolean }) {
+  const { locked } = useRole()
+  return locked ? <UserMenu onBrand={onBrand} /> : <RoleSwitch onBrand={onBrand} />
 }
 
 function KitchenShell() {
@@ -120,18 +140,19 @@ function KitchenShell() {
       <header className="sticky top-0 z-30 flex items-center gap-3 bg-brand-800 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <Brand compact />
         <div className="ms-auto flex items-center gap-2">
-          <RoleSwitch onBrand />
+          <Account onBrand />
           <LangToggle onBrand />
         </div>
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 p-4 pb-28">
         <Outlet />
       </main>
+      <InstallHint />
       <nav
         aria-label={t('role.kitchen')}
         className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface"
       >
-        <ul className="mx-auto grid max-w-2xl grid-cols-4">
+        <ul className="mx-auto grid max-w-2xl grid-cols-5">
           {kitchenNav.map((item) => (
             <li key={item.path}>
               <NavLink

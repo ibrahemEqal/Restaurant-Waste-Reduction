@@ -124,3 +124,31 @@ class WasteAllocation(Base):
     waste_entry_id: Mapped[int] = mapped_column(ForeignKey("waste_entries.id"), primary_key=True)
     batch_id: Mapped[int] = mapped_column(ForeignKey("inventory_batches.id"), primary_key=True)
     qty: Mapped[Decimal] = mapped_column(QTY)
+
+
+class Recommendation(Base):
+    __tablename__ = "recommendations"
+    __table_args__ = (
+        CheckConstraint("confidence >= 0 AND confidence <= 1"),
+        CheckConstraint("expected_monthly_saving >= 0"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    type: Mapped[str] = mapped_column(String(32))
+    title_ar: Mapped[str] = mapped_column(Text)
+    title_en: Mapped[str] = mapped_column(Text)
+    body_ar: Mapped[str] = mapped_column(Text)
+    body_en: Mapped[str] = mapped_column(Text)
+    expected_monthly_saving: Mapped[Decimal] = mapped_column(MONEY)
+    confidence: Mapped[Decimal] = mapped_column(Numeric(5, 4))
+    ingredient_id: Mapped[int | None] = mapped_column(ForeignKey("ingredients.id"))
+    menu_item_id: Mapped[int | None] = mapped_column(ForeignKey("menu_items.id"))
+    anomaly_id: Mapped[int | None]
+    status: Mapped[str] = mapped_column(String(16), default="pending")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    applied_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    measured_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    actual_monthly_saving: Mapped[Decimal | None] = mapped_column(MONEY)
+    result_note_ar: Mapped[str | None] = mapped_column(Text)
+    result_note_en: Mapped[str | None] = mapped_column(Text)
+    data_source: Mapped[str] = mapped_column(default="app")

@@ -297,3 +297,144 @@ class ExpiringOut(BaseModel):
     at_risk_qty: float
     use_in: list[MenuRef]
     suggestion: LocalizedText
+
+
+class ConsumptionRow(BaseModel):
+    ingredient: IngredientRef
+    expected_qty: float
+    actual_qty: float
+    recorded_waste_qty: float
+    variance_qty: float
+    variance_pct: float | None
+    unexplained_qty: float
+    variance_cost: float
+    unexplained_cost: float
+    status: Literal["ok", "watch", "alert"]
+    data_quality: Literal["measured", "estimated"]
+
+
+class ConsumptionTotals(BaseModel):
+    variance_cost: float
+    unexplained_cost: float
+
+
+class ConsumptionOut(BaseModel):
+    period: Period
+    rows: list[ConsumptionRow]
+    totals: ConsumptionTotals
+
+
+class DailyConsumption(BaseModel):
+    date: date
+    weekday: int
+    expected_qty: float
+    actual_qty: float
+    waste_qty: float
+    variance_pct: float | None
+
+
+class WeekdayConsumption(BaseModel):
+    weekday: int
+    label: LocalizedText
+    avg_variance_pct: float
+
+
+class ConsumptionDetailOut(BaseModel):
+    period: Period
+    ingredient: IngredientRef
+    summary: ConsumptionRow
+    daily: list[DailyConsumption]
+    by_weekday: list[WeekdayConsumption]
+
+
+class Kpi(BaseModel):
+    value: float
+    previous: float | None
+    delta_pct: float | None
+
+
+class Kpis(BaseModel):
+    sales_total: Kpi
+    meals_sold: Kpi
+    actual_food_cost: Kpi
+    food_cost_pct: Kpi
+    waste_cost: Kpi
+    waste_pct: Kpi
+    waste_per_meal: Kpi
+    expired_stock_value: Kpi
+    inventory_turnover: Kpi
+    forecast_accuracy: Kpi
+    estimated_savings: Kpi
+    realized_savings: Kpi
+
+
+class TopWasteIngredient(BaseModel):
+    ingredient: IngredientRef
+    cost: float
+    qty: float
+    share: float
+
+
+class OverviewOut(BaseModel):
+    period: Period
+    previous_period: Period
+    kpis: Kpis
+    top_waste_ingredients: list[TopWasteIngredient]
+    open_anomalies: int
+    pending_recommendations: int
+
+
+BreakdownBy = Literal["ingredient", "reason", "stage", "weekday", "hour", "menu_item", "shift"]
+
+
+class BreakdownRow(BaseModel):
+    key: str
+    label: LocalizedText
+    qty: float | None
+    cost: float
+    share: float
+    count: int
+
+
+class BreakdownOut(BaseModel):
+    period: Period
+    by: BreakdownBy
+    rows: list[BreakdownRow]
+    total_cost: float
+
+
+class TrendPoint(BaseModel):
+    date: date
+    waste_cost: float
+    sales_total: float
+    waste_pct_of_sales: float
+
+
+class TrendOut(BaseModel):
+    period: Period
+    interval: Literal["day", "week"]
+    points: list[TrendPoint]
+
+
+class SalesRow(BaseModel):
+    key: str
+    label: LocalizedText
+    qty: float
+    revenue: float
+
+
+class SalesTotals(BaseModel):
+    qty: float
+    revenue: float
+
+
+class SalesSummaryOut(BaseModel):
+    period: Period
+    group_by: Literal["day", "menu_item", "hour"]
+    rows: list[SalesRow]
+    totals: SalesTotals
+
+
+class ResetOut(BaseModel):
+    status: Literal["ok"]
+    seeded_at: datetime

@@ -1,18 +1,61 @@
-import { createBrowserRouter } from 'react-router'
-import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { PlaceholderPage } from '@/features/placeholder/PlaceholderPage'
 import { AppShell } from './layout/AppShell'
 import { allNavItems } from './nav'
 
+// Built pages load on demand so charts and forms stay out of the first download.
+const pages: Record<string, RouteObject['lazy']> = {
+  '/inventory': () => import('@/features/inventory/InventoryPage').then((m) => ({ Component: m.InventoryPage })),
+  '/waste': () => import('@/features/waste/WastePage').then((m) => ({ Component: m.WastePage })),
+  '/consumption': () => import('@/features/consumption/ConsumptionPage').then((m) => ({ Component: m.ConsumptionPage })),
+  '/insights': () => import('@/features/insights/InsightsPage').then((m) => ({ Component: m.InsightsPage })),
+  '/forecast': () => import('@/features/forecast/ForecastPage').then((m) => ({ Component: m.ForecastPage })),
+  '/purchasing': () => import('@/features/purchasing/PurchasingPage').then((m) => ({ Component: m.PurchasingPage })),
+  '/simulator': () => import('@/features/simulator/SimulatorPage').then((m) => ({ Component: m.SimulatorPage })),
+  '/advisor': () => import('@/features/advisor/AdvisorPage').then((m) => ({ Component: m.AdvisorPage })),
+  '/kitchen': () => import('@/features/kitchen/KitchenPage').then((m) => ({ Component: m.KitchenPage })),
+  '/kitchen/scale': () => import('@/features/kitchen/ScalePage').then((m) => ({ Component: m.ScalePage })),
+  '/kitchen/expiring': () => import('@/features/kitchen/KitchenExpiringPage').then((m) => ({ Component: m.KitchenExpiringPage })),
+  '/settings': () => import('@/features/settings/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
+  '/menu': () => import('@/features/menu/MenuPage').then((m) => ({ Component: m.MenuPage })),
+  '/entry': () => import('@/features/entry/EntryPage').then((m) => ({ Component: m.EntryPage })),
+  '/alerts': () => import('@/features/alerts/AlertsPage').then((m) => ({ Component: m.AlertsPage })),
+  '/reports': () => import('@/features/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })),
+  '/suppliers': () => import('@/features/suppliers/SuppliersPage').then((m) => ({ Component: m.SuppliersPage })),
+  '/impact': () => import('@/features/impact/ImpactPage').then((m) => ({ Component: m.ImpactPage })),
+  '/rescue': () => import('@/features/rescue/RescuePage').then((m) => ({ Component: m.RescuePage })),
+  '/budget': () => import('@/features/budget/BudgetPage').then((m) => ({ Component: m.BudgetPage })),
+  '/knowledge': () => import('@/features/knowledge/KnowledgePage').then((m) => ({ Component: m.KnowledgePage })),
+  '/benchmarks': () => import('@/features/benchmarks/BenchmarksPage').then((m) => ({ Component: m.BenchmarksPage })),
+  '/branches': () => import('@/features/branches/BranchesPage').then((m) => ({ Component: m.BranchesPage })),
+  '/users': () => import('@/features/users/UsersPage').then((m) => ({ Component: m.UsersPage })),
+  '/portions': () => import('@/features/portions/PortionsPage').then((m) => ({ Component: m.PortionsPage })),
+}
+
+// Pages reached from another page rather than the navigation.
+const extraRoutes: RouteObject[] = [
+  { path: 'settings/import', lazy: () => import('@/features/settings/ImportPage').then((m) => ({ Component: m.ImportPage })) },
+]
+
 // Pages not built yet render a placeholder naming their plan task.
-const placeholderRoutes = allNavItems
+const pageRoutes: RouteObject[] = allNavItems
   .filter((item, i, all) => item.path !== '/' && all.findIndex((x) => x.path === item.path) === i)
-  .map((item) => ({ path: item.path.slice(1), element: <PlaceholderPage item={item} /> }))
+  .map((item) => {
+    const lazy = pages[item.path]
+    return lazy ? { path: item.path.slice(1), lazy } : { path: item.path.slice(1), element: <PlaceholderPage item={item} /> }
+  })
 
 export const router = createBrowserRouter([
+  // Full-screen pages outside the app shell.
+  { path: '/login', lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })) },
+  { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',
     Component: AppShell,
-    children: [{ index: true, Component: DashboardPage }, ...placeholderRoutes],
+    children: [
+      { index: true, lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
+      ...pageRoutes,
+      ...extraRoutes,
+    ],
   },
 ])

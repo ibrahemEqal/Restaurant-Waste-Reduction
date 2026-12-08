@@ -1,5 +1,8 @@
 import {
+  Bell,
   Bot,
+  ClipboardPlus,
+  FileText,
   ChefHat,
   Clock,
   LayoutDashboard,
@@ -14,6 +17,15 @@ import {
   Trash2,
   UtensilsCrossed,
   Activity,
+  BookOpen,
+  HandHeart,
+  Leaf,
+  Target,
+  Truck,
+  Wallet,
+  Building2,
+  Camera,
+  Users,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -22,6 +34,8 @@ export type NavItem = {
   icon: LucideIcon
   /** Plan task that builds this page (docs/PLAN.md). */
   task: string
+  /** Shown only to a signed-in owner (F29). */
+  ownerOnly?: boolean
 }
 
 export type NavGroup = { labelKey: string; items: NavItem[] }
@@ -31,16 +45,22 @@ export const managerNav: NavGroup[] = [
     labelKey: 'nav.groups.overview',
     items: [
       { path: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, task: 'FE-1.1' },
+      { path: '/alerts', labelKey: 'nav.alerts', icon: Bell, task: 'FE-5.5' },
       { path: '/insights', labelKey: 'nav.insights', icon: Lightbulb, task: 'FE-2.2' },
+      { path: '/reports', labelKey: 'nav.reports', icon: FileText, task: 'FE-5.6' },
+      { path: '/branches', labelKey: 'nav.branches', icon: Building2, task: 'FE-7.1' },
     ],
   },
   {
     labelKey: 'nav.groups.operations',
     items: [
       { path: '/inventory', labelKey: 'nav.inventory', icon: Package, task: 'FE-1.2' },
+      { path: '/entry', labelKey: 'nav.entry', icon: ClipboardPlus, task: 'FE-5.3' },
       { path: '/waste', labelKey: 'nav.waste', icon: Trash2, task: 'FE-1.3' },
       { path: '/consumption', labelKey: 'nav.consumption', icon: Activity, task: 'FE-2.1' },
       { path: '/purchasing', labelKey: 'nav.purchasing', icon: ShoppingCart, task: 'FE-2.4' },
+      { path: '/suppliers', labelKey: 'nav.suppliers', icon: Truck, task: 'FE-6.1' },
+      { path: '/budget', labelKey: 'nav.budget', icon: Wallet, task: 'FE-6.4' },
     ],
   },
   {
@@ -49,12 +69,23 @@ export const managerNav: NavGroup[] = [
       { path: '/forecast', labelKey: 'nav.forecast', icon: TrendingUp, task: 'FE-2.3' },
       { path: '/simulator', labelKey: 'nav.simulator', icon: SlidersHorizontal, task: 'FE-2.5' },
       { path: '/advisor', labelKey: 'nav.advisor', icon: Bot, task: 'FE-3.1' },
+      { path: '/benchmarks', labelKey: 'nav.benchmarks', icon: Target, task: 'FE-6.6' },
+      { path: '/portions', labelKey: 'nav.portions', icon: Camera, task: 'FE-7.3' },
+    ],
+  },
+  {
+    labelKey: 'nav.groups.impact',
+    items: [
+      { path: '/impact', labelKey: 'nav.impact', icon: Leaf, task: 'FE-6.2' },
+      { path: '/rescue', labelKey: 'nav.rescue', icon: HandHeart, task: 'FE-6.3' },
     ],
   },
   {
     labelKey: 'nav.groups.setup',
     items: [
-      { path: '/menu', labelKey: 'nav.menu', icon: UtensilsCrossed, task: 'FE-X1' },
+      { path: '/menu', labelKey: 'nav.menu', icon: UtensilsCrossed, task: 'FE-5.1' },
+      { path: '/knowledge', labelKey: 'nav.knowledge', icon: BookOpen, task: 'FE-6.5' },
+      { path: '/users', labelKey: 'nav.users', icon: Users, task: 'FE-7.2', ownerOnly: true },
       { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
     ],
   },
@@ -64,6 +95,7 @@ export const kitchenNav: NavItem[] = [
   { path: '/kitchen', labelKey: 'nav.kitchen', icon: ChefHat, task: 'FE-3.2' },
   { path: '/kitchen/scale', labelKey: 'nav.scale', icon: Scale, task: 'FE-3.3' },
   { path: '/kitchen/expiring', labelKey: 'nav.expiring', icon: Clock, task: 'FE-1.2' },
+  { path: '/portions', labelKey: 'nav.portionsShort', icon: Camera, task: 'FE-7.3' },
   { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
 ]
 
