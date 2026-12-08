@@ -20,6 +20,7 @@ Contract version: **1.1.0**
 ## FE — Yousef
 
 **Done**
+- Phase 6 on mock (Tue 8 Dec, branch `fe/phase-6`): FE-6.1 `/suppliers` (true cost per usable unit = price ÷ (1 − spoilage), scorecards; planted story: Valley Dairy mozzarella ₪36 with 12% spoilage vs Green Hills ₪38 with 3%) · FE-6.2 `/impact` (waste kg, CO₂e estimate per food group, rescued kg) · FE-6.3 `/rescue` (offer with 4 food-safety checks, reserve → collected takes stock out FEFO, partners) · FE-6.4 `/budget` (month budget, spend to date, projected month end, by category) · FE-6.5 `/knowledge` (8 bilingual SOP drafts) + advisor cites them as `document` sources linking to the page · FE-6.6 `/benchmarks`. Supplier and partner names are fictional. Checked at 375 px in AR and EN.
 - Phase 5 on mock (Tue 8 Dec, branch `fe/phase-5`): FE-5.1 `/menu` recipes + food cost per dish, add dish, edit recipe, hide/show · FE-5.2 menu engineering tab (`/analytics/menu-insights`, quadrants per menu section) · FE-5.3 `/entry`: receive delivery, stock count, record sales, new ingredient · FE-5.4 `/settings/import` (CSV per kind, row errors, partial, clear demo data) · FE-5.5 alerts bell + `/alerts` · FE-5.6 `/reports` day/week/month, print/PDF · FE-5.7 waste by shift/stage on `/insights`, expected waste + may-run-out on `/forecast`. Checked at 375 px in AR and EN.
 - Phase 4 drafts (Tue 8 Dec): pitch deck (12 slides, Arabic) https://claude.ai/artifact/AHHA8Q8hGLVTgMLL7XwSkJ and submission text https://claude.ai/artifact/RCvqXUY3AYJM3gU9maFVSH. BE: please fill the tech section of the submission text; the architecture slide is yours (PLAN Phase 4). Placeholders in [brackets]: team names, prices, links.
 - FE-3.1 → FE-3.5 (Tue 8 Dec, on mock): Advisor (`POST /advisor/chat`, `GET /advisor/suggestions`; markdown answer, `data` as table/bar/line, source chips with period + SQL, follow-ups), Kitchen quick log (top-wasted buttons, text + Web Speech `ar-PS`→`ar`/`en-US` → `POST /waste/parse` → confirm → `POST /waste` with `source` `nlp`/`voice`, undo), Scale (`GET /iot/readings?status=pending` every 2 s, `POST /iot/simulate`, `assign` with `qty_override` for pcs, `discard`), Settings (language, role, mode, health, data range/sources, `POST /demo/reset` with confirm), PWA (manifest + icons from the logo, iOS install hint, offline shell registered in `live` mode only). Mock advisor answers are built from the same mock analytics numbers.
@@ -30,10 +31,14 @@ Contract version: **1.1.0**
 **In progress / Next**
 - FE-3.6: deploy to Vercel in `live` mode once BE has a URL (plus a `mock` deployment as the demo backup)
 - Checkpoints A/B/C: switch pages to `live` as BE endpoints deploy
-- Phase 6 on mock (FE-6.1 suppliers → FE-6.6 benchmarks), then phase 7. Checkpoints still come first when BE has a URL.
+- Phase 7 on mock (multi-branch, users and roles, portion photos). Checkpoints still come first when BE has a URL.
 
 **Changed** (things BE must know)
 - Mocks for the proposed endpoints follow the shapes in `frontend/src/api/proposed.ts` (alerts, reports, waste forecast, `by=shift`: morning < 12:00, lunch 12–16, evening after). Matching them saves a round of changes; if BE picks other shapes, note it here and FE adapts.
+- Phase 6 mock shapes are in `proposed.ts` too: `SupplierAnalytics`, `Impact`, `RescueOffer*`, `BudgetAnalytics`, `KnowledgeDoc`, `ProposedAdvisorSource`, `Benchmarks`. Budget spend = food cost of what was used (recipes + waste + unexplained), same basis as `actual_food_cost`; `month` is `YYYY-MM`. `POST /rescue/offers` answers 422 unless all four `safety_checks` are true and `qty` ≤ usable stock; `PATCH` to `picked_up` takes the qty out of stock FEFO; bad status moves answer 409.
+- Emission factors in the impact mock: Poore & Nemecek (2018) global means via Our World in Data (cheese 23.9, milk 3.2, eggs 4.7, poultry 9.9, tomatoes 2.1, other veg 0.5, wheat 1.6, olive oil 5.4, citrus 0.4, other fruit 1.1, nuts 0.4, chocolate 46.7, coffee 28.5, cane sugar 3.2 kg CO₂e/kg). Salami counted as poultry (assumed; please confirm). BE: please check these against the source before the demo.
+- Benchmark ranges in the mock are placeholders labelled "demo reference range — not cited yet" (`cited: false`). BE: replace with a published source or keep the label.
+- Knowledge-base SOPs are demo drafts with conservative food-safety values (0–4 °C, 2 hours out of the fridge, reheat to 75 °C); the page says to review them with whoever owns food safety.
 - FE calls `POST /anomalies/run` after a committed import (contract §13). Menu engineering classifies within each menu section (70% popularity rule, margin per plate vs section average).
 - The PWA service worker never caches `/api/*`; it registers only when `VITE_API_MODE=live`.
 - FE sends `/iot/simulate` with `{}` (no weight) for a random reading and with `{ weight_kg }` otherwise.
@@ -47,12 +52,12 @@ Contract version: **1.1.0**
   - `GET /alerts?status=unread|all` → `Paginated<{ id, type: expiring|low_stock|anomaly|forecast_shortfall|budget, severity, title: LocalizedText, link, created_at, read }>`; `PATCH /alerts/{id}` `{ read: true }`.
   - `GET /reports/summary?period=day|week|month&date` → overview KPIs + previous period + top losses + anomalies + recommendations for the period.
   - `GET /analytics/waste-breakdown?by=shift` (morning/lunch/evening); overview adds `inventory_turnover`; `GET /forecast/waste?days=7` → expected waste cost per day + `stockout_risk` items.
-  - `GET /suppliers`, `GET /analytics/suppliers?from&to` → per supplier: avg unit cost, spoilage_rate, true_cost_per_usable_unit, on_time_rate, rejection_rate.
-  - `GET /analytics/impact?from&to` → `{ waste_kg, co2e_kg, factors: [{ ingredient_id, factor, source }], rescued_kg, delta }`.
-  - `/rescue/offers` (GET, POST, PATCH status: open|reserved|picked_up|expired) and `GET /rescue/partners`.
-  - `GET/PUT /budget` `{ month, food_cost_budget }` + `GET /analytics/budget?month`.
-  - Advisor `AdvisorSource.type` adds `document` (RAG); `GET /knowledge` docs list.
-  - `GET /analytics/benchmarks` → `[{ metric, ours, range_low, range_high, source }]`.
+  - `GET /suppliers`, `GET /analytics/suppliers?from&to` → `{ period, suppliers: [{ supplier, purchased_value, deliveries, on_time_rate, rejection_rate, spoilage_rate }], comparisons: [{ ingredient, monthly_qty, options: [{ supplier, avg_unit_cost, spoilage_rate, true_cost_per_usable_unit, share }], best_supplier_id, monthly_saving_if_switched }] }`. Needs a supplier on purchases (contract already has `supplier_name`) and rejected qty at receiving.
+  - `GET /analytics/impact?from&to` → `{ period, previous_period, waste_kg, co2e_kg, previous_waste_kg, previous_co2e_kg, rescued_kg, rescued_co2e_kg, rows: [{ ingredient, food_group, waste_qty, waste_kg, factor|null, co2e_kg|null }], factor_source }`.
+  - `GET /rescue/offers?status` → `{ items, summary: { picked_up, rescued_kg, rescued_value } }`; `POST /rescue/offers` `{ ingredient_id, qty, pickup_by, partner_id?, note?, safety_checks }`; `PATCH /rescue/offers/{id}` `{ status: open|reserved|picked_up|expired, partner_id? }`; `GET /rescue/partners`.
+  - `GET /budget?month`, `PUT /budget?month` `{ amount }` + `GET /analytics/budget?month` → `{ month, budget, spent_to_date, days_elapsed, days_in_month, projected_month_end, projected_variance, status: on_track|at_risk|over|no_budget, daily: [{ date, spend|null, cumulative|null, budget_line }], by_category }`.
+  - `GET /knowledge?q`, `GET /knowledge/{id}` → `{ id, title, summary, tags, updated_at, body: LocalizedText (markdown: paragraphs, "- " lists, **bold**) }`; advisor `AdvisorSource.kind` adds `document` with `doc_id`.
+  - `GET /analytics/benchmarks?from&to` → `{ period, segment, items: [{ metric: food_cost_pct|waste_pct|waste_per_meal|unexplained_pct, ours, unit, range_low, range_high, better, position, source, cited }] }`.
   - Phase 7: `GET /branches` + optional `branch_id` query param everywhere; `POST /auth/login`, `GET /me`, `/users`; `POST /portions/estimate` (multipart image) → `{ menu_item_id, estimated_g, recipe_g, confidence }`.
 
 **Questions for BE**
