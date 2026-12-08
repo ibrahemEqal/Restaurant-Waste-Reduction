@@ -17,7 +17,16 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/kitchen/scale': () => import('@/features/kitchen/ScalePage').then((m) => ({ Component: m.ScalePage })),
   '/kitchen/expiring': () => import('@/features/kitchen/KitchenExpiringPage').then((m) => ({ Component: m.KitchenExpiringPage })),
   '/settings': () => import('@/features/settings/SettingsPage').then((m) => ({ Component: m.SettingsPage })),
+  '/menu': () => import('@/features/menu/MenuPage').then((m) => ({ Component: m.MenuPage })),
+  '/entry': () => import('@/features/entry/EntryPage').then((m) => ({ Component: m.EntryPage })),
+  '/alerts': () => import('@/features/alerts/AlertsPage').then((m) => ({ Component: m.AlertsPage })),
+  '/reports': () => import('@/features/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })),
 }
+
+// Pages reached from another page rather than the navigation.
+const extraRoutes: RouteObject[] = [
+  { path: 'settings/import', lazy: () => import('@/features/settings/ImportPage').then((m) => ({ Component: m.ImportPage })) },
+]
 
 // Pages not built yet render a placeholder naming their plan task.
 const pageRoutes: RouteObject[] = allNavItems
@@ -34,6 +43,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
       ...pageRoutes,
+      ...extraRoutes,
     ],
   },
 ])

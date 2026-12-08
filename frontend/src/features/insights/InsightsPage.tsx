@@ -10,6 +10,7 @@ import { StatusTabs } from '@/components/common/StatusTabs'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePeriod } from '@/lib/period'
+import { PatternsSection } from './PatternsSection'
 import { AnomalyCard } from './AnomalyCard'
 import { RecommendationCard } from './RecommendationCard'
 
@@ -105,6 +106,7 @@ export function InsightsPage() {
           )}
         </section>
       </div>
+      <PatternsSection />
     </>
   )
 }

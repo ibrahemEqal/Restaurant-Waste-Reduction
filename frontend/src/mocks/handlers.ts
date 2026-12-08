@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse } from 'msw'
-import type { ApiError, Health, IotAssign, MenuCategory, Settings, SimulateRequest, StockStatus, WasteCreate } from '@/api/types'
+import type { ApiError, Health, Ingredient, IotAssign, MenuCategory, MenuItem, MenuItemCreate, PurchaseCreate, SalesCreate, SalesGroupBy, Settings, SimulateRequest, StockCountCreate, StockStatus, WasteCreate } from '@/api/types'
 import {
   breakdown,
   createWaste,
@@ -31,11 +31,17 @@ import {
   updateRecommendation,
 } from './intelligence'
 import { ingredients, menuCategories, menuItems, restaurant } from './fixtures/seed'
+import { clearSeed, hasImported, createCount, createIngredient, createMenuItem, createPurchase, createSales, importCsv, isImportKind, menuInsights, patchMenuItem, putRecipe, salesSummary } from './catalog'
+import { alerts, markAlert, report, wasteForecast } from './operations'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
 const route = (path: string) => `*/api/v1${path}`
 
 const query = (request: Request) => new URL(request.url).searchParams
+
+function notFoundError(message: string) {
+  return new MockError(404, { error: { code: 'not_found', message } })
+}
 
 function notFound(message: string) {
   const body: ApiError = { error: { code: 'not_found', message } }
@@ -69,7 +75,7 @@ export const handlers = [
       timezone: 'Asia/Hebron',
       today,
       data_range: { from: addDays(today, -HISTORY_DAYS), to: addDays(today, -1) },
-      data_sources: { seed: true, import: false, app: true },
+      data_sources: { seed: db.state.days.length > 0, import: hasImported(), app: true },
     })
   }),
 
@@ -79,10 +85,27 @@ export const handlers = [
     return HttpResponse.json({ status: 'ok', seeded_at: new Date().toISOString() })
   }),
 
+  http.post(route('/data/clear-seed'), () => respond(() => clearSeed(), 200, 500)),
+
   // ---------- 2. Ingredients & inventory ----------
   http.get(route('/ingredients'), async () => {
     await delay(200)
     return HttpResponse.json({ items: ingredients, total: ingredients.length })
+  }),
+
+  http.post(route('/ingredients'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<Ingredient>
+    return respond(() => createIngredient(body), 201, 300)
+  }),
+
+  http.post(route('/inventory/purchases'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<PurchaseCreate>
+    return respond(() => createPurchase(body), 201, 300)
+  }),
+
+  http.post(route('/inventory/counts'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<StockCountCreate>
+    return respond(() => createCount(body), 201, 300)
   }),
 
   http.get(route('/inventory'), ({ request }) =>
@@ -102,19 +125,49 @@ export const handlers = [
   // ---------- 3. Menu ----------
   http.get(route('/menu-categories'), async () => {
     await delay(150)
-    return HttpResponse.json({ items: menuCategories })
+    return HttpResponse.json({ items: menuCategories() })
   }),
 
   http.get(route('/menu-items'), async ({ request }) => {
     await delay(200)
     const category = query(request).get('category') as MenuCategory | null
-    const items = category ? menuItems.filter((m) => m.category === category) : menuItems
+    const active = query(request).get('is_active')
+    const items = menuItems.filter((m) => (!category || m.category === category) && (active === null || String(m.is_active) === active))
     return HttpResponse.json({ items, total: items.length })
   }),
 
   http.get(route('/menu-items/:id'), ({ params }) => {
     const item = menuItems.find((m) => m.id === Number(params.id))
     return item ? HttpResponse.json(item) : notFound(`Menu item ${String(params.id)} not found`)
+  }),
+
+  http.post(route('/menu-items'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<MenuItemCreate>
+    return respond(() => createMenuItem(body), 201, 350)
+  }),
+
+  http.patch(route('/menu-items/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<MenuItem>
+    return respond(() => patchMenuItem(Number(params.id), body))
+  }),
+
+  http.put(route('/menu-items/:id/recipe'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { lines?: unknown }
+    return respond(() => putRecipe(Number(params.id), body))
+  }),
+
+  // ---------- 4. Sales ----------
+  http.get(route('/sales/summary'), ({ request }) =>
+    respond(() => {
+      const by = query(request).get('group_by') ?? 'day'
+      const groupBy: SalesGroupBy = by === 'menu_item' || by === 'hour' ? by : 'day'
+      return salesSummary(periodFrom(query(request)), groupBy)
+    }),
+  ),
+
+  http.post(route('/sales'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<SalesCreate>
+    return respond(() => createSales(body), 201, 300)
   }),
 
   // ---------- 5. Waste ----------
@@ -173,6 +226,8 @@ export const handlers = [
   http.get(route('/analytics/consumption/:id'), ({ request, params }) =>
     respond(() => consumptionDetail(Number(params.id), periodFrom(query(request)))),
   ),
+
+  http.get(route('/analytics/menu-insights'), ({ request }) => respond(() => menuInsights(periodFrom(query(request))), 200, 400)),
 
   // ---------- 8. Anomalies ----------
   http.get(route('/anomalies'), ({ request }) =>
@@ -243,6 +298,36 @@ export const handlers = [
   http.get(route('/advisor/conversations/:id'), ({ params }) => respond(() => getConversation(Number(params.id)))),
 
   http.get(route('/advisor/suggestions'), ({ request }) => respond(() => advisorSuggestions(query(request).get('lang')), 200, 150)),
+
+  // ---------- 13. Import ----------
+  http.post(route('/import/:kind'), async ({ request, params }) => {
+    const kind = String(params.kind)
+    const form = await request.formData().catch(() => null)
+    const file = form?.get('file')
+    const text = file instanceof File ? await file.text() : ''
+    return respond(
+      () => {
+        if (!isImportKind(kind)) throw notFoundError(`Unknown import kind ${kind}`)
+        return importCsv(kind, text, query(request).get('partial') === 'true')
+      },
+      200,
+      700,
+    )
+  }),
+
+  // ---------- Proposed (STATUS → Requests for BE; src/api/proposed.ts) ----------
+  http.get(route('/alerts'), ({ request }) => respond(() => alerts(query(request).get('status')), 200, 200)),
+
+  http.patch(route('/alerts/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { read?: unknown }
+    return respond(() => markAlert(String(params.id), body), 200, 150)
+  }),
+
+  http.get(route('/reports/summary'), ({ request }) =>
+    respond(() => report(query(request).get('period'), query(request).get('date')), 200, 450),
+  ),
+
+  http.get(route('/forecast/waste'), ({ request }) => respond(() => wasteForecast(query(request).get('days')), 200, 350)),
 
   // ---------- Not mocked yet ----------
   // Keep last: every other contract endpoint answers with a contract-shaped error

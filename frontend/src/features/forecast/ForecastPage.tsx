@@ -13,6 +13,7 @@ import { useLang } from '@/i18n'
 import { formatDate, formatNumber, formatPct, localized } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { AccuracyChart } from './AccuracyChart'
+import { WasteForecastSection } from './WasteForecastSection'
 
 export function ForecastPage() {
   const { t } = useTranslation()
@@ -143,6 +144,8 @@ export function ForecastPage() {
             </ul>
           </ChartCard>
         </div>
+
+        <WasteForecastSection />
       </div>
     </>
   )

@@ -1,6 +1,7 @@
-import { CheckCircle2, Database, RotateCcw, Smartphone } from 'lucide-react'
+import { CheckCircle2, Database, FileUp, RotateCcw, Smartphone } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { API_BASE, API_MODE, ApiClientError } from '@/api/client'
 import { useDemoReset, useHealth, useSettings } from '@/api/hooks/meta'
 import { useRole, type Role } from '@/app/role'
@@ -114,6 +115,10 @@ export function SettingsPage() {
               {health.data && <p className="tabular text-xs text-muted">{t('settings.version', { version: health.data.version })}</p>}
             </dl>
           )}
+          <Link to="/settings/import" className="mt-4 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium hover:bg-cream-100">
+            <FileUp className="size-4" aria-hidden />
+            {t('settings.importLink')}
+          </Link>
         </Section>
 
         <Section title={t('settings.demo')} icon={<RotateCcw className="size-4 text-brand-700" aria-hidden />}>

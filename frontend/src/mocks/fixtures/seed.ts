@@ -23,7 +23,10 @@ const seedMenu = menuJson as unknown as { categories: SeedCategory[]; items: See
 
 export const restaurant = (menuJson as { restaurant: { name: { ar: string; en: string } } }).restaurant
 
-export const ingredients: Ingredient[] = seedIngredients.map(({ key: _key, ...rest }) => rest)
+const pristineIngredients = (): Ingredient[] => seedIngredients.map(({ key: _key, ...rest }) => ({ ...rest }))
+
+/** Mutable in mock mode (new ingredients, imports); `resetCatalog` restores the seed. */
+export const ingredients: Ingredient[] = pristineIngredients()
 
 export const ingredientById = new Map(ingredients.map((i) => [i.id, i]))
 
@@ -57,7 +60,7 @@ function seedItemDemand(item: SeedMenuItem): number {
   return category ? (category.weekday_demand * item.popularity) / totalPopularity : 0
 }
 
-export const menuItems: MenuItem[] = seedMenu.items.map((item) => {
+const pristineMenu = (): MenuItem[] => seedMenu.items.map((item) => {
   const recipe = item.recipe.map((line) => {
     const ing = ingredientById.get(line.ingredient_id)!
     return { ingredient: ingredientRef(line.ingredient_id), qty: line.qty, cost: round2(line.qty * ing.unit_cost) }
@@ -77,8 +80,24 @@ export const menuItems: MenuItem[] = seedMenu.items.map((item) => {
   }
 })
 
-export const menuCategories: MenuCategoryInfo[] = seedMenu.categories.map((c) => ({
-  key: c.key,
-  name: c.name,
-  item_count: menuItems.filter((m) => m.category === c.key).length,
-}))
+/**
+ * Mutable in mock mode (new items, recipe edits). History indexes items by position,
+ * so new items are appended and have no sales history.
+ */
+export const menuItems: MenuItem[] = pristineMenu()
+
+/** Restores ingredients and menu to the seed files (demo reset). */
+export function resetCatalog() {
+  ingredients.splice(0, ingredients.length, ...pristineIngredients())
+  ingredientById.clear()
+  for (const i of ingredients) ingredientById.set(i.id, i)
+  menuItems.splice(0, menuItems.length, ...pristineMenu())
+}
+
+export function menuCategories(): MenuCategoryInfo[] {
+  return seedMenu.categories.map((c) => ({
+    key: c.key,
+    name: c.name,
+    item_count: menuItems.filter((m) => m.category === c.key && m.is_active).length,
+  }))
+}

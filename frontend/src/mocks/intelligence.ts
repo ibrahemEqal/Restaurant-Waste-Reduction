@@ -368,7 +368,7 @@ export function demandForecast(start: string, days: number): DemandForecast {
   return { model: 'xgboost-mock', generated_at: stamp(db.state.today, 6), rows }
 }
 
-function ingredientNeed(ingId: number, start: string, days: number): number {
+export function ingredientNeed(ingId: number, start: string, days: number): number {
   let need = 0
   for (let n = 0; n < days; n++) {
     const date = addDays(start, n)
@@ -377,7 +377,7 @@ function ingredientNeed(ingId: number, start: string, days: number): number {
   return need
 }
 
-function usableOnHand(ingId: number, from: string): number {
+export function usableOnHand(ingId: number, from: string): number {
   return fefo(ingId).filter((b) => b.expires_at >= from).reduce((s, b) => s + b.qty_remaining, 0)
 }
 
