@@ -213,3 +213,62 @@ export type Benchmark = {
 }
 
 export type Benchmarks = { period: Period; segment: LocalizedText; items: Benchmark[] }
+
+// ---------- Multi-branch (FE-7.1) ----------
+export type Branch = {
+  id: number
+  name: LocalizedText
+  city: LocalizedText
+  /** true for made-up branches that exist only to demo the feature. */
+  is_demo: boolean
+}
+
+export type BranchComparisonRow = {
+  branch: Branch
+  sales_total: number
+  meals_sold: number
+  waste_cost: number
+  waste_pct: number
+  food_cost_pct: number
+  waste_per_meal: number
+  /** 1 = lowest waste %. */
+  rank: number
+}
+
+export type BranchComparison = { period: Period; ranked_by: 'waste_pct'; rows: BranchComparisonRow[] }
+
+// ---------- Users & roles (FE-7.2) ----------
+export type UserRole = 'owner' | 'manager' | 'kitchen'
+export type UserStatus = 'active' | 'invited' | 'disabled'
+
+export type User = {
+  id: number
+  name: string
+  email: string
+  role: UserRole
+  /** null = every branch. */
+  branch_ids: number[] | null
+  status: UserStatus
+  last_login_at: string | null
+}
+
+export type LoginRequest = { email: string; password: string }
+export type LoginResponse = { token: string; expires_at: string; user: User }
+export type UserCreate = { name: string; email: string; role: UserRole; branch_ids?: number[] | null }
+export type UserPatch = { role?: UserRole; status?: 'active' | 'disabled'; branch_ids?: number[] | null }
+
+// ---------- Portion check (FE-7.3, experimental) ----------
+export type PortionEstimate = {
+  menu_item: MenuItemRef
+  estimated_g: number
+  recipe_g: number
+  /** (estimated − recipe) / recipe. */
+  diff_pct: number
+  status: 'ok' | 'over' | 'under'
+  /** 0–1. */
+  confidence: number
+  /** Food cost per plate above the recipe when over, else 0 (estimate). */
+  extra_cost_per_plate: number
+  model: string
+  experimental: true
+}

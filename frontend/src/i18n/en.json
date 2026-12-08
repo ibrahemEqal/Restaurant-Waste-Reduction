@@ -35,7 +35,11 @@
     "impact": "Environmental impact",
     "rescue": "Food rescue",
     "knowledge": "Knowledge base",
-    "benchmarks": "Benchmarks"
+    "benchmarks": "Benchmarks",
+    "branches": "Branches",
+    "portions": "Portion check",
+    "portionsShort": "Portion",
+    "users": "Users"
   },
   "role": {
     "label": "Role",
@@ -871,5 +875,153 @@
       "waste_per_meal": "Waste per meal",
       "unexplained_pct": "Unexplained loss % of food cost"
     }
+  },
+  "branches": {
+    "switcher": "Branch",
+    "all": "All branches",
+    "description": "Branches ranked by waste as a share of food cost, lowest first.",
+    "rank": "Rank {{rank}}",
+    "demo": "Demo branch",
+    "view": "Show this branch",
+    "viewing": "Showing",
+    "wastePct": "Waste % of food cost",
+    "foodCostPct": "Food cost % of sales",
+    "wasteCost": "Waste cost",
+    "wastePerMeal": "Waste per meal",
+    "sales": "Sales",
+    "meals": "Meals",
+    "demoNote": "Demo branches B and C are made up to show the feature: their numbers are fixed multiples of the main branch, not real data.",
+    "mockNotice": "Demo branch: in mock mode every page shows the main branch's data. Real per-branch numbers are on"
+  },
+  "auth": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out",
+    "account": "Account",
+    "demoAccounts": "Demo accounts (mock mode)",
+    "skip": "Continue without signing in (demo mode)",
+    "signedOutBody": "You are in demo mode: the role switch decides which app you see. Sign in to use your own role.",
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "kitchen": "Kitchen"
+    }
+  },
+  "users": {
+    "description": "Who can sign in, their role and which branches they see.",
+    "ownerOnly": "Only the restaurant owner manages users. Sign in with an owner account.",
+    "add": "Invite user",
+    "invite": "Send invite",
+    "you": "you",
+    "name": "Name",
+    "role": "Role",
+    "lastLogin": "last signed in {{date}}",
+    "neverSignedIn": "never signed in",
+    "enable": "Enable",
+    "disable": "Disable",
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "disabled": "Disabled"
+    },
+    "emailInvalid": "Enter a valid email",
+    "branches": "Branches",
+    "branchesHint": "Leave all unticked for every branch.",
+    "inviteNote": "The person gets an invite and sets their own password."
+  },
+  "portions": {
+    "description": "Take a photo of a plated dish to compare its portion with the recipe.",
+    "experimental": "Experimental: the weight is an estimate from a photo, with a confidence level. Use it to spot patterns, not to judge one plate.",
+    "mockNote": "In mock mode there is no vision model: the estimate is computed from the photo file, so it only demonstrates the flow.",
+    "dish": "Dish",
+    "photo": "Photo of the plate",
+    "takePhoto": "Take or choose a photo",
+    "previewAlt": "Photo of the plate",
+    "photoRequired": "Add a photo first.",
+    "check": "Check portion",
+    "checking": "Checking…",
+    "empty": "The estimate shows here after you check a photo.",
+    "grams": "g",
+    "estimated": "Estimated",
+    "recipe": "Recipe",
+    "diff": "Difference",
+    "confidence": "Confidence",
+    "extraCost": "Likely extra food cost per plate:",
+    "model": "Model: {{model}}",
+    "status": {
+      "ok": "Close to recipe",
+      "over": "Likely over portion",
+      "under": "Likely under portion"
+    },
+    "advice": {
+      "ok": "Within 10% of the recipe.",
+      "over": "If this repeats, check the portion tool or scoop used for this dish.",
+      "under": "If this repeats, check the plating guide so guests get the full portion."
+    }
+  },
+  "landing": {
+    "badge": "For Juthoor Café & Pizzeria",
+    "title": "Know where your food and money go, and waste less of both.",
+    "subtitle": "WASTE tracks waste, compares what the kitchen used with what the recipes say, forecasts demand, and tells you what to order and prep, with the source of every number.",
+    "openDemo": "Open the demo",
+    "openKitchen": "Kitchen screen",
+    "problemTitle": "The problem",
+    "problemBody": "Restaurants buy, prep and throw away food without a clear picture of why. Waste is written on paper, if at all; orders are based on habit; and the gap between what was used and what was sold stays invisible.",
+    "featuresTitle": "What it does",
+    "features": {
+      "track": {
+        "title": "Waste log",
+        "body": "Log waste in seconds by tap, text, voice or a smart scale, with the reason and stage."
+      },
+      "variance": {
+        "title": "Used vs recipe",
+        "body": "Compare actual use with recipes and see where stock goes without a sale or a waste entry."
+      },
+      "forecast": {
+        "title": "Demand forecast",
+        "body": "Expected sales per dish and suggested prep, with its accuracy over time."
+      },
+      "purchasing": {
+        "title": "What to order",
+        "body": "Order amounts from the forecast, stock on hand, shelf life and lead time."
+      },
+      "advisor": {
+        "title": "AI advisor",
+        "body": "Ask in Arabic or English; answers quote numbers from the data with their period and source."
+      },
+      "kitchen": {
+        "title": "Built for the kitchen",
+        "body": "A phone-first screen in Arabic for the team, installable as an app."
+      },
+      "rescue": {
+        "title": "Impact & food rescue",
+        "body": "Estimated carbon footprint of waste, and safe surplus offered to local partners."
+      },
+      "honest": {
+        "title": "Honest numbers",
+        "body": "Estimated and realized savings kept apart; causes are 'likely', never certain."
+      }
+    },
+    "howTitle": "How it works",
+    "steps": {
+      "record": {
+        "title": "Record",
+        "body": "Sales, deliveries, counts and waste come in from the app, CSV files or the scale."
+      },
+      "understand": {
+        "title": "Understand",
+        "body": "Analytics find unusual waste, gaps against recipes and the busiest times."
+      },
+      "act": {
+        "title": "Act and measure",
+        "body": "Accept a recommendation, apply it, and measure the saving it really made."
+      }
+    },
+    "ctaTitle": "See it with three months of demo data",
+    "ctaBody": "The demo runs on synthetic history for the café's real menu, so every page works without setup.",
+    "footer": "WASTE · Restaurant waste reduction · hackathon project"
   }
 }

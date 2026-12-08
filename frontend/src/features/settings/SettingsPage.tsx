@@ -1,9 +1,10 @@
-import { CheckCircle2, Database, FileUp, RotateCcw, Smartphone } from 'lucide-react'
+import { CheckCircle2, Database, FileUp, LogIn, LogOut, RotateCcw, Smartphone, UserRound } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { API_BASE, API_MODE, ApiClientError } from '@/api/client'
 import { useDemoReset, useHealth, useSettings } from '@/api/hooks/meta'
+import { useSignOut } from '@/api/hooks/organization'
 import { useRole, type Role } from '@/app/role'
 import { ApiModeBadge } from '@/components/common/ApiModeBadge'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -41,7 +42,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function SettingsPage() {
   const { t } = useTranslation()
   const lang = useLang()
-  const { role, setRole } = useRole()
+  const { role, setRole, user, locked } = useRole()
+  const signOut = useSignOut()
   const settings = useSettings()
   const health = useHealth()
   const reset = useDemoReset()
@@ -62,19 +64,47 @@ export function SettingsPage() {
               { value: 'en', label: 'English' },
             ]}
           />
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-ink">{t('settings.role')}</span>
-            <StatusTabs<Role>
-              label={t('settings.role')}
-              value={role}
-              onChange={setRole}
-              options={[
-                { value: 'manager', label: t('role.manager') },
-                { value: 'kitchen', label: t('role.kitchen') },
-              ]}
-            />
-            <p className="text-xs text-muted">{t('settings.roleHint')}</p>
-          </div>
+          {!locked && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium text-ink">{t('settings.role')}</span>
+              <StatusTabs<Role>
+                label={t('settings.role')}
+                value={role}
+                onChange={setRole}
+                options={[
+                  { value: 'manager', label: t('role.manager') },
+                  { value: 'kitchen', label: t('role.kitchen') },
+                ]}
+              />
+              <p className="text-xs text-muted">{t('settings.roleHint')}</p>
+            </div>
+          )}
+        </Section>
+
+        <Section title={t('auth.account')} icon={<UserRound className="size-4 text-brand-700" aria-hidden />}>
+          {user ? (
+            <>
+              <dl className="flex flex-col gap-2">
+                <Row label={t('users.name')}>{user.name}</Row>
+                <Row label={t('auth.email')}>
+                  <bdi dir="ltr">{user.email}</bdi>
+                </Row>
+                <Row label={t('users.role')}>{t(`auth.role.${user.role}`)}</Row>
+              </dl>
+              <Button variant="secondary" className="self-start" onClick={signOut}>
+                <LogOut className="size-4" aria-hidden />
+                {t('auth.signOut')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">{t('auth.signedOutBody')}</p>
+              <Link to="/login" className="inline-flex h-10 items-center gap-2 self-start rounded-[var(--radius-control)] bg-brand-800 px-4 text-sm font-medium text-cream-50 hover:bg-brand-700">
+                <LogIn className="size-4" aria-hidden />
+                {t('auth.signIn')}
+              </Link>
+            </>
+          )}
         </Section>
 
         <Section title={t('settings.data')} icon={<Database className="size-4 text-brand-700" aria-hidden />}>
