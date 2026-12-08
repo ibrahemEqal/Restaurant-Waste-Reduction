@@ -20,15 +20,18 @@ Contract version: **1.1.0**
 ## FE — Yousef
 
 **Done**
+- FE-3.1 → FE-3.5 (Tue 8 Dec, on mock): Advisor (`POST /advisor/chat`, `GET /advisor/suggestions`; markdown answer, `data` as table/bar/line, source chips with period + SQL, follow-ups), Kitchen quick log (top-wasted buttons, text + Web Speech `ar-PS`→`ar`/`en-US` → `POST /waste/parse` → confirm → `POST /waste` with `source` `nlp`/`voice`, undo), Scale (`GET /iot/readings?status=pending` every 2 s, `POST /iot/simulate`, `assign` with `qty_override` for pcs, `discard`), Settings (language, role, mode, health, data range/sources, `POST /demo/reset` with confirm), PWA (manifest + icons from the logo, iOS install hint, offline shell registered in `live` mode only). Mock advisor answers are built from the same mock analytics numbers.
 - FE-2.1 → FE-2.5 (Mon 7 Dec, on mock): Consumption (`/analytics/consumption`, `/analytics/consumption/{id}` with daily + weekday charts), Insights (`GET/PATCH /anomalies`, `GET/PATCH /recommendations`, `POST /recommendations/{id}/measure`; realized vs estimated totals from overview), Forecast (`/forecast/demand`, `/forecast/accuracy`, `/forecast/ingredients`), Purchasing (`/recommendations/purchasing?days=3|7`), Simulator (`POST /simulate` with presets). Mocks plant S1 (mozzarella Thursday +22%, anomaly + rec), S3 (ravioli expiry anomaly), S4 (arugula waste spike), S6 (applied rec with result). Checked ar/en, 375 px and 1280 px.
 - FE-1.1 → FE-1.5 (Mon 7 Dec, on mock): Dashboard (`/analytics/overview`, `waste-breakdown?by=reason`, `waste-trend`), Inventory (`/inventory`, `/inventory/expiring`), Waste log (`GET/POST/DELETE /waste`, `/ingredients`), shared KpiCard/DeltaBadge/Money/Qty/PeriodPicker/StatusBadge/ChartCard. Mocks generate 90 days from `data/seed` with stories S1–S6 (S5 = +18% week, mozzarella ≈ ₪430; S3 ravioli 3 kg expires in 2 days). Logging/deleting waste updates list, stock and KPIs.
 - FE-0.1 → FE-0.5 (Mon 7 Dec): Vite 8 + React 19 + TS strict + Tailwind v4 scaffold, brand theme, i18n ar/en with RTL/LTR switch, manager shell (sidebar + mobile drawer) and kitchen shell (bottom tabs), routes for every page (placeholders), role switch, `api/client.ts` + `types.ts` (contract 1.1.0), MSW mocks for `/health`, `/settings`, `/demo/reset`, `/ingredients`, `/menu-categories`, `/menu-items`, `/menu-items/{id}`. Dashboard shows a Phase 0 system-check card. lint + typecheck + build pass; checked at 375 px and desktop.
 
 **In progress / Next**
-- Checkpoint A/B: switch pages to `live` as BE endpoints deploy
-- Then Phase 3: FE-3.x advisor, kitchen, settings/import, PWA
+- FE-3.6: deploy to Vercel in `live` mode once BE has a URL (plus a `mock` deployment as the demo backup)
+- Checkpoints A/B/C: switch pages to `live` as BE endpoints deploy
 
 **Changed** (things BE must know)
+- The PWA service worker never caches `/api/*`; it registers only when `VITE_API_MODE=live`.
+- FE sends `/iot/simulate` with `{}` (no weight) for a random reading and with `{ weight_kg }` otherwise.
 - FE reads `data/seed/*.json` through the Vite alias `@seed`, so please keep those files' shape stable (or note changes here).
 - FE sends `Accept-Language: ar|en` on every request and shows `error.message_localized[lang]` when present.
 - Unmocked endpoints answer 501 in mock mode; in live mode FE calls `VITE_API_BASE_URL` (default `http://localhost:8000/api/v1`): please allow CORS from `http://localhost:5173`.
