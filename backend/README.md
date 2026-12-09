@@ -115,6 +115,8 @@ LLM_MODEL=qwen3:4b
 
 WASTE connects to the local [Ollama chat API](https://docs.ollama.com/api/chat) at `127.0.0.1:11434`. The backend and Ollama must run on the same machine and the backend must run directly on the host for these instructions. No API key is needed. Model loading and CPU inference can make the first request slower.
 
+For `qwen3`, the backend requests a direct answer with `think: false` and the model's `/no_think` instruction. If the chat returns `503`, the message distinguishes connection, model lookup, timeout, and answer verification failures. The backend log includes provider request duration for failed calls.
+
 ### Run AI with OpenAI
 
 Set these values in `backend/.env` and restart FastAPI:

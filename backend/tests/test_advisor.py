@@ -203,7 +203,10 @@ def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, mon
         payload = json.loads(request.content)
         requests.append(payload)
         assert payload["stream"] is False
+        assert payload["think"] is False
         assert payload["model"] == "qwen3:4b"
+        user_messages = [m["content"] for m in payload["messages"] if m["role"] == "user"]
+        assert user_messages[-1] == "كم الهدر؟\n/no_think"
         if len(requests) == 1:
             assert any(t["function"]["name"] == "get_waste_breakdown" for t in payload["tools"])
             assert "Call a listed tool now" in payload["messages"][0]["content"]
@@ -230,6 +233,36 @@ def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, mon
     assert response.json()["sources"][0]["period"]
     assert response.json()["data"]["rows"][0]["cost"] == 38
     assert client.get("/api/v1/health").json()["llm"] == "ok"
+
+
+@pytest.mark.parametrize(
+    ("failure", "expected_message"),
+    [
+        (httpx.ReadTimeout, "took too long"),
+        (httpx.ConnectError, "Could not reach Ollama"),
+        (404, "Check the installed model name"),
+    ],
+)
+def test_ollama_advisor_reports_provider_failure(client, monkeypatch, failure, expected_message):
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+
+    def handle(request):
+        if isinstance(failure, int):
+            return httpx.Response(failure)
+        raise failure("Unsuccessful request", request=request)
+
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
+    )
+    response = client.post("/api/v1/advisor/chat", json={"message": "Cost?", "lang": "en"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "llm_unavailable"
+    assert expected_message in response.json()["error"]["message"]
+    assert client.get("/api/v1/health").json()["llm"] == "unavailable"
 
 
 def test_ollama_draft_schema_and_provider_error_fallback(client, monkeypatch):

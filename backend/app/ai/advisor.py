@@ -253,7 +253,7 @@ def chat(db, request):
     for turn in range(4):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise llm.unavailable()
+            raise llm.timed_out()
         response = llm.complete(
             messages, tools=tool_schema(), required=turn == 0, timeout=remaining
         )

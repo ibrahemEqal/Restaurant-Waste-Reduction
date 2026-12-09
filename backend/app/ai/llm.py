@@ -1,5 +1,8 @@
 """Run the configured language model; provider credentials stay on the server."""
 
+import logging
+import time
+
 import httpx
 
 from app.ai import ollama
@@ -7,6 +10,7 @@ from app.config import get_settings
 from app.errors import DomainError
 
 _last_success = False
+logger = logging.getLogger(__name__)
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 
@@ -33,8 +37,17 @@ def unavailable():
     return DomainError(
         503,
         "llm_unavailable",
-        "AI provider unavailable or response not grounded",
-        "المساعد غير متاح أو تعذّر توثيق إجابته",
+        "The advisor could not verify an answer from restaurant data. Try a narrower question.",
+        "المساعد ما قدر يتحقق من الإجابة باستخدام بيانات المطعم. جرّب سؤالاً أكثر تحديداً.",
+    )
+
+
+def timed_out():
+    return DomainError(
+        503,
+        "llm_unavailable",
+        "The AI model took too long to respond. Try a short question.",
+        "الموديل أخذ وقتاً أطول من مهلة الرد. جرّب سؤالاً قصيراً.",
     )
 
 
@@ -75,6 +88,7 @@ def complete(messages, tools=None, required=False, json_schema=None, timeout=Non
     budget = request_timeout()
     if timeout is not None:
         budget = min(budget, timeout)
+    started = time.monotonic()
     try:
         if local:
             url = OLLAMA_URL
@@ -93,6 +107,28 @@ def complete(messages, tools=None, required=False, json_schema=None, timeout=Non
             raise ValueError("Invalid provider message")
         _last_success = True
         return message
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError):
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
         _last_success = False
-        raise unavailable() from None
+        status = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+        logger.warning(
+            "%s AI request failed after %.1fs (%s, HTTP status=%s)",
+            cfg.llm_provider,
+            time.monotonic() - started,
+            type(exc).__name__,
+            status,
+        )
+        if isinstance(exc, httpx.TimeoutException):
+            raise timed_out() from None
+        if local and isinstance(exc, httpx.ConnectError):
+            en = "Could not reach Ollama. Open the Ollama app on the backend machine."
+            ar = "تعذّر الاتصال بـ Ollama. افتح تطبيق Ollama على الجهاز اللي عليه السيرفر."
+        elif local and status == 404:
+            en = "Ollama could not find the chat route or model. Check the installed model name."
+            ar = "Ollama ما لقى مسار المحادثة أو الموديل. تأكّد من اسم الموديل المثبّت."
+        elif isinstance(exc, httpx.HTTPError):
+            en = "The AI provider could not complete the request. Check the backend log."
+            ar = "مزوّد الذكاء الاصطناعي ما قدر يكمل الطلب. راجع سجل السيرفر."
+        else:
+            en = "The AI provider returned an invalid response. Check the backend log."
+            ar = "وصل رد غير صالح من مزوّد الذكاء الاصطناعي. راجع سجل السيرفر."
+        raise DomainError(503, "llm_unavailable", en, ar) from None

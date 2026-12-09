@@ -24,6 +24,13 @@ def request_payload(model, messages, tools, required, json_schema):
         history.append(item)
     if required:
         history[0]["content"] += " Call a listed tool now before writing an answer."
+    if model.partition(":")[0] == "qwen3":
+        # Some Ollama versions still generate reasoning with think=false for Qwen3.
+        user_message = next(
+            (message for message in reversed(history) if message["role"] == "user"), None
+        )
+        if user_message is not None and not user_message["content"].rstrip().endswith("/no_think"):
+            user_message["content"] += "\n/no_think"
     payload = {
         "model": model,
         "messages": history,
