@@ -54,7 +54,7 @@ def sales_summary(ledger, start, end, group_by):
     }
 
 
-def breakdown(ledger, start, end, by):
+def breakdown(ledger, start, end, by, *, ingredient_id=None):
     groups = {}
     menu_weights = defaultdict(dict)
     if by == "menu_item":
@@ -68,6 +68,8 @@ def breakdown(ledger, start, end, by):
                     menu_weights[ingredient_id][str(menu_id)] = weight
     total = ZERO
     for entry in ledger.waste_in(start, end):
+        if ingredient_id is not None and entry.ingredient_id != ingredient_id:
+            continue
         local = aware(entry.logged_at).astimezone(TZ)
         if by == "ingredient":
             key, label = str(entry.ingredient_id), name(ledger.ingredients[entry.ingredient_id])

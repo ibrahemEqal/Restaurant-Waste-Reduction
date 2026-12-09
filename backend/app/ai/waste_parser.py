@@ -17,8 +17,7 @@ def normalize(text):
     return text.translate(str.maketrans("أإآىة٠١٢٣٤٥٦٧٨٩٫", "ااايه0123456789."))
 
 
-def parse(db, text, lang):
-    ingredients = list(db.scalars(select(Ingredient).order_by(Ingredient.id)))
+def ingredient_matches(ingredients, text):
     raw = normalize(text)
     aliases = {
         "mozzarella": ["موزريلا", "موزاريلا"],
@@ -35,6 +34,13 @@ def parse(db, text, lang):
             patterns.append(r"(?<!\w)" + prefix + re.escape(term) + r"(?!\w)")
         if any(re.search(pattern, raw) for pattern in patterns):
             matches.append(i)
+    return matches
+
+
+def parse(db, text, lang):
+    ingredients = list(db.scalars(select(Ingredient).order_by(Ingredient.id)))
+    raw = normalize(text)
+    matches = ingredient_matches(ingredients, text)
     ingredient = matches[0] if len(matches) == 1 else None
     qty = None
     if re.search(r"(?:نص|نصف)\s*كيلو", raw):

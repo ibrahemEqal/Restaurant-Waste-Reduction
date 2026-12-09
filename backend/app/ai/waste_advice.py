@@ -64,23 +64,28 @@ def polish_action(row, action, lang):
     return text
 
 
-def recommendation(result, lang):
+def recommendation(result, lang, *, polish=True):
     period = result["period"]
+    ingredient = result.get("ingredient", {}).get(lang)
     if lang == "ar":
         when = f"من {period['from']} إلى {period['to']}"
         synthetic = "الأرقام تتضمن بيانات تجريبية."
+        scope = f"لهدر {ingredient} " if ingredient else ""
     else:
         when = f"from {period['from']} to {period['to']}"
         synthetic = "These figures include synthetic data."
+        scope = f"for {ingredient} waste " if ingredient else ""
     row = next(iter(result["rows"]), None)
     if row and row["cost"] > 0:
         label, cost = row["label"][lang], row["cost"]
         evidence = (
-            f"أعلى تكلفة حسب السبب المسجّل {when} كانت «{label}» ({cost:,.2f} شيكل)."
+            f"أعلى تكلفة حسب السبب المسجّل {scope}{when} كانت «{label}» ({cost:,.2f} شيكل)."
             if lang == "ar"
-            else f"The highest recorded cost by reason {when} was {label} ({cost:,.2f} ILS)."
+            else f"The highest recorded cost by reason {scope}{when} was {label} ({cost:,.2f} ILS)."
         )
-        action = polish_action(row, ACTIONS.get(row["key"], TRACK)[lang], lang)
+        action = ACTIONS.get(row["key"], TRACK)[lang]
+        if polish:
+            action = polish_action(row, action, lang)
     else:
         evidence = (
             f"سجل الهدر {when} ما فيه تكلفة مسجّلة نقدر نرتّب الأسباب على أساسها."

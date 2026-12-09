@@ -98,6 +98,119 @@ def test_advisor_calls_real_services_and_stores_sources(client, monkeypatch):
     assert history.json()["messages"][1]["sources"] == body["sources"]
 
 
+def test_openai_uses_ledger_for_an_explicit_waste_total_period(client, monkeypatch):
+    data()
+    with database() as db:
+        db.add(
+            WasteEntry(
+                ingredient_id=1,
+                qty=10,
+                unit_cost=2,
+                cost=20,
+                reason="overproduction",
+                stage="prep",
+                data_source="seed",
+                logged_at=now() - timedelta(days=14),
+            )
+        )
+    provider(monkeypatch, [])
+    response = client.post(
+        "/api/v1/advisor/chat",
+        json={"message": "كم تكلفة الهدر المسجّل آخر ٧ أيام؟", "lang": "ar"},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "38.00 شيكل" in body["answer"]
+    assert "بيانات تجريبية" not in body["answer"]
+    today = now().date()
+    assert body["sources"][0]["period"] == {
+        "from": (today - timedelta(days=7)).isoformat(),
+        "to": (today - timedelta(days=1)).isoformat(),
+    }
+
+
+def test_openai_tool_cannot_widen_requested_period(client, monkeypatch):
+    data()
+    today = now().date()
+    wrong_lookup = call("get_overview")
+    wrong_lookup["tool_calls"][0]["function"]["arguments"] = json.dumps(
+        {
+            "from": (today - timedelta(days=30)).isoformat(),
+            "to": None,
+            "days": None,
+        }
+    )
+
+    def finish(payload):
+        metrics = json.loads(payload["messages"][-1]["content"])
+        assert metrics["period"]["from"] == (today - timedelta(days=7)).isoformat()
+        return {"role": "assistant", "content": "تكلفة الهدر المسجّل 38 شيكل."}
+
+    provider(monkeypatch, [wrong_lookup, finish])
+    response = client.post(
+        "/api/v1/advisor/chat",
+        json={"message": "اعطيني تقرير خسائر الهدر آخر 7 أيام", "lang": "ar"},
+    )
+    assert response.status_code == 200, response.text
+    assert (
+        response.json()["sources"][0]["period"]["from"] == (today - timedelta(days=7)).isoformat()
+    )
+
+
+@pytest.mark.parametrize("grounded_reply", [True, False])
+def test_openai_uses_only_the_named_ingredients_waste_reasons(client, monkeypatch, grounded_reply):
+    data()
+    with database() as db:
+        db.add(
+            WasteEntry(
+                ingredient_id=1,
+                qty=100,
+                unit_cost=2,
+                cost=200,
+                reason="overproduction",
+                stage="prep",
+                data_source="seed",
+                logged_at=now() - timedelta(days=1),
+            )
+        )
+    recommendation = "راجع وزن الموزاريلا لكل بيتزا وسجّل أخطاء التحضير."
+
+    def finish(payload):
+        prompt = payload["messages"][0]["content"].split(
+            "\nRead-only waste evidence for this question: "
+        )[1]
+        evidence = json.loads(prompt)
+        assert evidence["ingredient"]["ar"] == "موزاريلا"
+        assert evidence["total_cost"] == 38
+        assert [row["key"] for row in evidence["rows"]] == ["prep_error"]
+        assert evidence["data_sources"] == ["app"]
+        assert evidence["period"]["from"] == (now().date() - timedelta(days=7)).isoformat()
+        return {
+            "role": "assistant",
+            "content": recommendation if grounded_reply else "راح توفّر 98765 شيكل.",
+        }
+
+    provider(monkeypatch, [finish])
+    url = "/api/v1/advisor/chat"
+    prior = client.post(
+        url, json={"message": "كم تكلفة الهدر المسجّل آخر 7 أيام؟", "lang": "ar"}
+    ).json()
+    response = client.post(
+        url,
+        json={
+            "message": "كيف اقلل الهدر في الموزريلا؟",
+            "lang": "ar",
+            "conversation_id": prior["conversation_id"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (recommendation if grounded_reply else "اعتمد بطاقة وصفة") in body["answer"]
+    assert "98765" not in body["answer"]
+    assert "موزاريلا" in body["sources"][0]["label"]["ar"]
+    assert body["data"]["rows"] == [{"name": "خطأ تحضير", "cost": 38}]
+
+
 def test_openai_can_answer_a_measurement_followup_without_a_chart(client, monkeypatch):
     data()
     question = "شو أغيّر بالمطبخ حسب سجلي؟"
