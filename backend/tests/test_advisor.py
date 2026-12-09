@@ -236,6 +236,40 @@ def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, mon
 
 
 @pytest.mark.parametrize(
+    ("message", "lang", "days", "expected"),
+    [
+        ("كم تكلفة الهدر آخر ٧ أيام؟", "ar", 7, "38.00 شيكل"),
+        ("What was the total waste cost over the last 7 days?", "en", 7, "38.00 ILS"),
+        ("Which ingredient costs the most waste?", "en", 30, "had the highest waste cost"),
+    ],
+)
+def test_ollama_advisor_reads_waste_totals_without_model(
+    client, monkeypatch, message, lang, days, expected
+):
+    data()
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("A direct waste metric should not call the model")
+
+    monkeypatch.setattr("app.ai.llm.complete", unexpected_call)
+    response = client.post("/api/v1/advisor/chat", json={"message": message, "lang": lang})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert expected in body["answer"]
+    today = now().date()
+    assert body["sources"][0]["period"] == {
+        "from": (today - timedelta(days=days)).isoformat(),
+        "to": (today - timedelta(days=1)).isoformat(),
+    }
+    assert body["data"]["rows"][0]["cost"] == 38
+    history = client.get(f"/api/v1/advisor/conversations/{body['conversation_id']}").json()
+    assert [entry["content"] for entry in history["messages"]] == [message, body["answer"]]
+
+
+@pytest.mark.parametrize(
     ("failure", "expected_message"),
     [
         (httpx.ReadTimeout, "took too long"),

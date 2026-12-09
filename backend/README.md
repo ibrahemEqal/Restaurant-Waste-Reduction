@@ -117,6 +117,8 @@ WASTE connects to the local [Ollama chat API](https://docs.ollama.com/api/chat) 
 
 For `qwen3`, the backend requests a direct answer with `think: false` and the model's `/no_think` instruction. If the chat returns `503`, the message distinguishes connection, model lookup, timeout, and answer verification failures. The backend log includes provider request duration for failed calls.
 
+With Ollama configured, the advisor answers simple waste-cost questions such as «كم تكلفة الهدر آخر 7 أيام؟» and the highest-cost ingredient suggestion directly from the waste ledger. These answers use complete days through yesterday and include the source period and ingredient table.
+
 ### Run AI with OpenAI
 
 Set these values in `backend/.env` and restart FastAPI:

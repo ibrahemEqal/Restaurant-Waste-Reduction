@@ -24,9 +24,13 @@ def configured():
     )
 
 
+def use_local_provider():
+    return get_settings().llm_provider == "ollama"
+
+
 def request_timeout():
     # Leave room for model loading and CPU inference on a local machine.
-    return 90 if get_settings().llm_provider == "ollama" else 20
+    return 90 if use_local_provider() else 20
 
 
 def observed_available():

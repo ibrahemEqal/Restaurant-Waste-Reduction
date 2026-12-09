@@ -41,6 +41,16 @@ LABELS = {
     "get_purchasing": {"ar": "توصيات المشتريات", "en": "Purchasing recommendations"},
     "compare_periods": {"ar": "مقارنة الفترات", "en": "Period comparison"},
 }
+WASTE_TOTAL_QUESTIONS = {
+    "ar": re.compile(
+        r"(?:كم|قديش|شو) (?:إجمالي )?(?:تكلفة|كلفة) الهدر"
+        r"(?: (?:في |خلال )?[آأا]خر (?P<days>[0-9]{1,3}) (?:أيام|ايام|يوم|يوماً|يومًا))?"
+    ),
+    "en": re.compile(
+        r"(?:what (?:is|was) the (?:total )?waste cost|how much (?:did|does) waste cost)"
+        r"(?: (?:in|over) the (?:last|past) (?P<days>[0-9]{1,3}) days?)?"
+    ),
+}
 
 
 class Args(Input):
@@ -211,19 +221,40 @@ def chart(results, lang):
     return None
 
 
-def chat(db, request):
-    llm.require_configuration()
-    if request.conversation_id is not None:
-        conversation = db.scalar(
-            select(Conversation).where(Conversation.id == request.conversation_id).with_for_update()
-        )
-        if conversation is None:
-            conversation = require(db, Conversation, request.conversation_id)
+def waste_cost_answer(db, request):
+    question = " ".join(request.message.casefold().split()).rstrip("؟?!.")
+    question = question.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    match = WASTE_TOTAL_QUESTIONS[request.lang].fullmatch(question)
+    top_ingredient = question == QUESTIONS[request.lang][0].casefold().rstrip("؟?")
+    if match is None and not top_ingredient:
+        return None
+    days = int(match["days"]) if match and match["days"] else 30
+    if not 1 <= days <= 366:
+        return None
+    end = now().date() - timedelta(days=1)
+    tool = "get_waste_breakdown"
+    result, source = call_tool(db, tool, {"from": end - timedelta(days=days - 1), "to": end})
+    period = source["period"]
+    if request.lang == "ar":
+        dates = f"من {period['from']} إلى {period['to']}"
+        answer = f"تكلفة الهدر المسجّل {dates} هي {result['total_cost']:,.2f} شيكل."
+        if top_ingredient and result["rows"]:
+            row = result["rows"][0]
+            answer += f" أعلى تكلفة هدر للمكوّن {row['label']['ar']} ({row['cost']:,.2f} شيكل)."
+        if "seed" in result["data_sources"]:
+            answer += " الأرقام تتضمن بيانات تجريبية."
     else:
-        conversation = Conversation(created_at=now())
-    if request.conversation_id is None:
-        db.add(conversation)
-        db.flush()
+        dates = f"from {period['from']} to {period['to']}"
+        answer = f"Recorded waste cost {dates} was {result['total_cost']:,.2f} ILS."
+        if top_ingredient and result["rows"]:
+            row = result["rows"][0]
+            answer += f" {row['label']['en']} had the highest waste cost ({row['cost']:,.2f} ILS)."
+        if "seed" in result["data_sources"]:
+            answer += " These figures include synthetic data."
+    return answer, [source], [(tool, result)]
+
+
+def model_answer(db, request, conversation):
     previous = list(
         db.scalars(
             select(Message)
@@ -294,32 +325,49 @@ def chat(db, request):
             or not grounded(answer, [r for _, r in results])
         ):
             raise llm.unavailable()
-        answer = answer[:8000]
-        output = {
-            "conversation_id": conversation.id,
-            "answer": answer,
-            "sources": sources,
-            "data": chart(results, request.lang),
-            "suggested_questions": QUESTIONS[request.lang],
-        }
-        db.add_all(
-            [
-                Message(
-                    conversation_id=conversation.id,
-                    role="user",
-                    content=request.message,
-                    created_at=now(),
-                ),
-                Message(
-                    conversation_id=conversation.id,
-                    role="assistant",
-                    content=answer,
-                    sources=sources,
-                    data=output["data"],
-                    created_at=now(),
-                ),
-            ]
-        )
-        db.flush()
-        return output
+        return answer[:8000], sources, results
     raise llm.unavailable()
+
+
+def chat(db, request):
+    llm.require_configuration()
+    if request.conversation_id is not None:
+        conversation = db.scalar(
+            select(Conversation).where(Conversation.id == request.conversation_id).with_for_update()
+        )
+        if conversation is None:
+            conversation = require(db, Conversation, request.conversation_id)
+    else:
+        conversation = Conversation(created_at=now())
+        db.add(conversation)
+        db.flush()
+
+    direct = waste_cost_answer(db, request) if llm.use_local_provider() else None
+    answer, sources, results = direct or model_answer(db, request, conversation)
+    data = chart(results, request.lang)
+    db.add_all(
+        [
+            Message(
+                conversation_id=conversation.id,
+                role="user",
+                content=request.message,
+                created_at=now(),
+            ),
+            Message(
+                conversation_id=conversation.id,
+                role="assistant",
+                content=answer,
+                sources=sources,
+                data=data,
+                created_at=now(),
+            ),
+        ]
+    )
+    db.flush()
+    return {
+        "conversation_id": conversation.id,
+        "answer": answer,
+        "sources": sources,
+        "data": data,
+        "suggested_questions": QUESTIONS[request.lang],
+    }
