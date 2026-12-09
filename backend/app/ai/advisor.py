@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import Field, ValidationError
 from sqlalchemy import select
 
-from app.ai import llm, waste_advice
+from app.ai import llm, local_chat, waste_advice
 from app.ml.forecast import Demand
 from app.models import Conversation, Message, Sale, WasteEntry
 from app.schemas import Input
@@ -267,26 +267,81 @@ def waste_cost_answer(db, request, question):
 
 def local_waste_answer(db, request, conversation):
     question = " ".join(request.message.casefold().split()).rstrip("؟?!.").rstrip()
-    question = question.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
-    if not WASTE_REDUCTION_QUESTIONS[request.lang].fullmatch(question):
-        return waste_cost_answer(db, request, question)
+    direct_cost = waste_cost_answer(db, request, question.translate(local_chat.DIGITS))
+    if direct_cost:
+        return direct_cost
 
-    last_sources = (
-        db.scalar(
-            select(Message.sources)
-            .where(Message.conversation_id == conversation.id, Message.role == "assistant")
+    history = list(
+        db.scalars(
+            select(Message)
+            .where(Message.conversation_id == conversation.id)
             .order_by(Message.id.desc())
-            .limit(1)
+            .limit(4)
         )
-        or []
+    )[::-1]
+    last_sources = (
+        next((msg.sources for msg in reversed(history) if msg.role == "assistant"), []) or []
     )
     tool = "get_waste_breakdown"
     waste_labels = (LABELS[tool]["en"], WASTE_REASON_LABEL["en"])
-    period = next(
+    previous = next(
         (s["period"] for s in last_sources if s["label"]["en"].startswith(waste_labels)), None
     )
-    result, source = call_tool(db, tool, period or {}, waste_by="reason")
-    return waste_advice.recommendation(result, request.lang), [source], [(tool, result)]
+    today = now().date()
+    period = local_chat.options(request.message, today, previous)
+    reasons, reason_source = call_tool(db, tool, period, waste_by="reason")
+    if WASTE_REDUCTION_QUESTIONS[request.lang].fullmatch(question):
+        return (
+            waste_advice.recommendation(reasons, request.lang),
+            [reason_source],
+            [(tool, reasons)],
+        )
+
+    ingredients, ingredient_source = call_tool(db, tool, period)
+    history_text = " ".join([m.content[:450] for m in history] + [request.message])
+    context = {
+        "today": today.isoformat(),
+        "period": reasons["period"],
+        "includes_synthetic": "seed" in reasons["data_sources"],
+        "has_waste_entries": bool(reasons["rows"]),
+        "recorded_total_ils": reasons["total_cost"],
+        "ingredients": local_chat.summarize(ingredients, request.lang, history_text),
+        "reasons": local_chat.summarize(reasons, request.lang),
+    }
+    sources = [ingredient_source, reason_source]
+    if local_chat.COMPARISON.search(question):
+        first = date.fromisoformat(reasons["period"]["from"])
+        last = date.fromisoformat(reasons["period"]["to"])
+        prior_start = first - timedelta(days=(last - first).days + 1)
+        if prior_start.year >= 1900:
+            prior, prior_source = call_tool(
+                db, tool, {"from": prior_start, "to": first - timedelta(days=1)}, waste_by="reason"
+            )
+            context["previous_waste_period"] = {
+                "period": prior["period"],
+                "has_waste_entries": bool(prior["rows"]),
+                "recorded_total_ils": prior["total_cost"],
+            }
+            sources.append(prior_source)
+
+    stock_tool = next(
+        (key for key, pattern in local_chat.STOCK_INTENTS.items() if pattern.search(question)), None
+    )
+    if stock_tool:
+        try:
+            stock, stock_source = call_tool(db, stock_tool, {})
+        except llm.DomainError as exc:
+            if exc.status != 409:
+                raise
+            context["stock_lookup"] = "Insufficient sales history for purchase estimates."
+        else:
+            context["stock_lookup"] = local_chat.stock_context(stock_tool, stock, request.lang)
+            sources.append(stock_source)
+
+    answer = local_chat.ask(request, context, history)
+    if not grounded(answer, [context]):
+        raise llm.unavailable()
+    return answer, sources, [(tool, ingredients)]
 
 
 def model_answer(db, request, conversation):
@@ -377,8 +432,10 @@ def chat(db, request):
         db.add(conversation)
         db.flush()
 
-    direct = local_waste_answer(db, request, conversation) if llm.use_local_provider() else None
-    answer, sources, results = direct or model_answer(db, request, conversation)
+    if llm.use_local_provider():
+        answer, sources, results = local_waste_answer(db, request, conversation)
+    else:
+        answer, sources, results = model_answer(db, request, conversation)
     data = chart(results, request.lang)
     db.add_all(
         [

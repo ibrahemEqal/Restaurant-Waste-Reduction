@@ -189,13 +189,16 @@ def test_failed_chat_cannot_save_an_orphan_or_execute_an_action(client, monkeypa
         assert db.scalar(select(func.count()).select_from(Conversation)) == 0
 
 
-def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, monkeypatch):
+def test_ollama_advisor_answers_open_questions_with_compact_data_and_history(client, monkeypatch):
     data()
     cfg = get_settings()
     monkeypatch.setattr(cfg, "llm_provider", "ollama")
     monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
     monkeypatch.setattr(cfg, "llm_api_key", SecretStr("cloud-secret"))
     requests = []
+    question = "برأيك شو أراقب بالمطبخ هالأسبوع حتى ما تنكب المكونات؟"
+    followup = "وكيف أتأكد إننا تحسّنا؟"
+    first_answer = "راقب أخطاء التحضير. تكلفتها المسجلة 38 شيكل."
 
     def handle(request):
         assert str(request.url) == "http://127.0.0.1:11434/api/chat"
@@ -205,34 +208,77 @@ def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, mon
         assert payload["stream"] is False
         assert payload["think"] is False
         assert payload["model"] == "qwen3:4b"
+        assert "tools" not in payload
+        assert payload["options"]["num_predict"] == 240
+        context = json.loads(
+            payload["messages"][0]["content"].split("\nLedger (amounts in ILS): ")[1]
+        )
+        assert context["recorded_total_ils"] == 38
+        assert context["reasons"] == [{"name": "خطأ تحضير", "ils": 38}]
         user_messages = [m["content"] for m in payload["messages"] if m["role"] == "user"]
-        assert user_messages[-1] == "كم الهدر؟\n/no_think"
         if len(requests) == 1:
-            assert any(t["function"]["name"] == "get_waste_breakdown" for t in payload["tools"])
-            assert "Call a listed tool now" in payload["messages"][0]["content"]
-            message = {
-                "role": "assistant",
-                "tool_calls": [{"function": {"name": "get_waste_breakdown", "arguments": {}}}],
-            }
+            assert user_messages == [f"{question}\n/no_think"]
+            answer = first_answer
         else:
-            assert payload["messages"][-2]["tool_calls"][0]["function"]["arguments"] == {}
-            result = payload["messages"][-1]
-            assert result["tool_name"] == "get_waste_breakdown"
-            assert json.loads(result["content"])["total_cost"] == 38
-            message = {"role": "assistant", "content": "الهدر المسجل 38 شيكل."}
-        return httpx.Response(200, json={"message": message, "done": True})
+            assert user_messages == [question, f"{followup}\n/no_think"]
+            assert payload["messages"][-2] == {"role": "assistant", "content": first_answer}
+            answer = "قارن تكلفة أخطاء التحضير في الفترتين وسجّل كمية الهدر مع عدد الوجبات."
+        return httpx.Response(
+            200, json={"message": {"role": "assistant", "content": answer}, "done": True}
+        )
 
     monkeypatch.setattr(
         httpx,
         "Client",
         lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
     )
-    response = client.post("/api/v1/advisor/chat", json={"message": "كم الهدر؟", "lang": "ar"})
+    response = client.post("/api/v1/advisor/chat", json={"message": question, "lang": "ar"})
     assert response.status_code == 200, response.text
-    assert len(requests) == 2
+    assert len(requests) == 1
     assert response.json()["sources"][0]["period"]
     assert response.json()["data"]["rows"][0]["cost"] == 38
+    followup_response = client.post(
+        "/api/v1/advisor/chat",
+        json={
+            "message": followup,
+            "lang": "ar",
+            "conversation_id": response.json()["conversation_id"],
+        },
+    )
+    assert followup_response.status_code == 200, followup_response.text
+    assert len(requests) == 2
     assert client.get("/api/v1/health").json()["llm"] == "ok"
+
+
+def test_ollama_open_question_uses_requested_period_and_rejects_invented_numbers(
+    client, monkeypatch
+):
+    data()
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+    replies = iter(["سجّلنا 38 شيكل. راجع خطوات التحضير.", "سجّلنا 98765 شيكل."])
+
+    def handle(request):
+        system = json.loads(request.content)["messages"][0]["content"]
+        context = json.loads(system.split("\nLedger (amounts in ILS): ")[1])
+        assert context["period"]["from"] == (now().date() - timedelta(days=7)).isoformat()
+        assert context["previous_waste_period"]["has_waste_entries"] is False
+        return httpx.Response(
+            200, json={"message": {"role": "assistant", "content": next(replies)}}
+        )
+
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
+    )
+    question = {"message": "زاد علينا الهدر آخر ٧ أيام، وين أبدأ؟", "lang": "ar"}
+    url = "/api/v1/advisor/chat"
+    assert client.post(url, json=question).status_code == 200
+    response = client.post(url, json=question)
+    assert response.status_code == 503
+    assert "98765" not in response.text
 
 
 @pytest.mark.parametrize(

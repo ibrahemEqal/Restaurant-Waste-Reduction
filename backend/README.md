@@ -121,6 +121,8 @@ With Ollama configured, the advisor answers simple waste-cost questions such as 
 
 For «كيف أقلل الهدر؟», it ranks recorded waste reasons by cost, using the last waste result's period in that conversation or the default 30 complete days. Ollama gets one short request to phrase the suggested kitchen action. If that request fails or exceeds its 22-second timeout, the report includes the built-in action for the recorded reason.
 
+Open-ended chat about food waste accepts natural-language questions in Arabic and English. Ollama receives a compact waste summary and up to four recent messages in one request, with a 50-second timeout. It can explain recorded costs and causes, suggest changes to try, and discuss how to measure improvements. It uses the requested dates or recent conversation period when available. Purchase estimates and upcoming expiry records are added when the question calls for them. For details outside the supplied data, the model is prompted to say what information is missing.
+
 ### Run AI with OpenAI
 
 Set these values in `backend/.env` and restart FastAPI:
