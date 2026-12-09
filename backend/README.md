@@ -127,19 +127,19 @@ Open-ended chat about food waste accepts natural-language questions in Arabic an
 
 ### Run AI with OpenAI
 
-Set these values in `backend/.env` and restart FastAPI:
+Create a [project API key](https://platform.openai.com/api-keys) and set these values in `backend/.env`. Then restart FastAPI and start a new conversation in the advisor.
 
 ```dotenv
 LLM_PROVIDER=openai
-LLM_MODEL=<your-enabled-tool-calling-model>
+LLM_MODEL=gpt-5.4-mini
 LLM_API_KEY=<your-server-secret>
 ```
 
-The adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). Keep secrets in the backend environment. Test with the intended provider and model before a demo; automated tests simulate provider HTTP responses.
+The adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). GPT-5.4 mini supports function calling. The advisor calls read-only tools for restaurant metrics, and can answer general kitchen or measurement questions directly. Direct answers have no chart or sources. API usage has [separate billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). Keep the key in the backend environment. Test with the intended provider and model before a demo. Automated tests simulate provider HTTP responses.
 
 For either provider, open **AI Advisor** with `VITE_API_MODE=live` and ask «شو أكثر مادة بتكلفني هدر؟». A live reply includes a data source and date range. To try the draft parser, use the text entry in Kitchen or `POST /api/v1/waste/parse` in Swagger. Health reports the last observed provider response, so it can show `llm: unavailable` before the first successful call.
 
-The advisor's allowlisted tools invoke actual analytics services; they cannot execute SQL or write operational data. Each answer includes sources and periods, and source labels disclose synthetic data. A bounded tool loop, overall time budget and numeric-output checks reject unsupported numeric answers with `503 llm_unavailable`. Numeric checks do not prove every semantic claim; source review remains necessary. Provider failures do not save orphan conversations. Conversations are scoped to the repository's current single-restaurant demo, not production tenant isolation.
+The advisor's allowlisted tools invoke actual read-only analytics services. Answers based on restaurant data include sources and periods, and source labels disclose synthetic data. A bounded tool loop, overall time budget and numeric-output checks reject unsupported numeric answers with `503 llm_unavailable`. Numeric checks do not prove every semantic claim; source review remains necessary. Provider failures do not save orphan conversations. Conversations are scoped to the repository's current single-restaurant demo, not production tenant isolation.
 
 Waste parsing supports Arabic dialect, Western/Arabic digits, grams → kg, known aliases, ambiguous ingredients and incompatible units. Missing values are highlighted; a draft must be confirmed via `POST /waste`. The rules parser works without AI and is also the fallback when optional model extraction fails validation. Its confidence score is a heuristic, not a calibrated probability.
 

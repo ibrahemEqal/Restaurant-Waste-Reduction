@@ -133,6 +133,12 @@ def complete(messages, tools=None, required=False, json_schema=None, timeout=Non
         elif local and status == 404:
             en = "Ollama could not find the chat route or model. Check the installed model name."
             ar = "Ollama ما لقى مسار المحادثة أو الموديل. تأكّد من اسم الموديل المثبّت."
+        elif not local and status == 401:
+            en = "OpenAI rejected the API key. Check LLM_API_KEY in the backend settings."
+            ar = "OpenAI رفض مفتاح الـAPI. تأكّد من LLM_API_KEY بإعدادات الـbackend."
+        elif not local and status == 429:
+            en = "OpenAI reached a usage limit. Check the API billing and rate limits."
+            ar = "OpenAI وصل لحدّ الاستخدام. راجع رصيد الـAPI وحدود الطلبات."
         elif isinstance(exc, httpx.HTTPError):
             en = "The AI provider could not complete the request. Check the backend log."
             ar = "مزوّد الذكاء الاصطناعي ما قدر يكمل الطلب. راجع سجل السيرفر."

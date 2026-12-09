@@ -28,6 +28,8 @@ def provider(monkeypatch, replies):
         assert body["store"] is False
         assert body["model"] == "test-model"
         message = next(pending)
+        if callable(message):
+            message = message(body)
         if isinstance(message, int):
             return httpx.Response(message, json={"error": "Provider error"})
         return httpx.Response(200, json={"choices": [{"message": message}]})
@@ -96,9 +98,51 @@ def test_advisor_calls_real_services_and_stores_sources(client, monkeypatch):
     assert history.json()["messages"][1]["sources"] == body["sources"]
 
 
-def test_fabricated_numeric_answer_is_not_returned_or_saved(client, monkeypatch):
+def test_openai_can_answer_a_measurement_followup_without_a_chart(client, monkeypatch):
     data()
-    provider(monkeypatch, [call(), {"role": "assistant", "content": "Waste costs 999999 ILS."}])
+    question = "شو أغيّر بالمطبخ حسب سجلي؟"
+    first_answer = "أخطاء التحضير كلّفت 38 شيكل. راجع خطوات الوصفة مع مسؤول الوردية."
+    followup = "طيب كيف أعرف إذا التغيير نفع؟"
+    method = "قارن تكلفة الهدر لكل وجبة قبل التغيير وبعده في نفس أيام الأسبوع."
+
+    def select_reason_tool(payload):
+        assert payload["tool_choice"] == "auto"
+        assert any(tool["function"]["name"] == "get_waste_by_reason" for tool in payload["tools"])
+        return call("get_waste_by_reason")
+
+    def give_method(payload):
+        assert payload["tool_choice"] == "auto"
+        assert payload["messages"][-3:] == [
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": first_answer},
+            {"role": "user", "content": followup},
+        ]
+        return {"role": "assistant", "content": method}
+
+    provider(
+        monkeypatch,
+        [select_reason_tool, {"role": "assistant", "content": first_answer}, give_method],
+    )
+    url = "/api/v1/advisor/chat"
+    initial = client.post(url, json={"message": question, "lang": "ar"})
+    assert initial.status_code == 200, initial.text
+    first = initial.json()
+    assert first["data"]["rows"] == [{"name": "خطأ تحضير", "cost": 38}]
+    assert first["sources"][0]["label"]["en"] == "Waste by reason"
+    response = client.post(
+        url, json={"message": followup, "lang": "ar", "conversation_id": first["conversation_id"]}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["answer"] == method
+    assert response.json()["sources"] == []
+    assert response.json()["data"] is None
+
+
+@pytest.mark.parametrize("use_tool", [True, False])
+def test_fabricated_numeric_answer_is_not_returned_or_saved(client, monkeypatch, use_tool):
+    data()
+    replies = [call()] if use_tool else []
+    provider(monkeypatch, [*replies, {"role": "assistant", "content": "Waste costs 999999 ILS."}])
     response = client.post("/api/v1/advisor/chat", json={"message": "Cost?", "lang": "en"})
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "llm_unavailable"
@@ -110,6 +154,8 @@ def test_provider_failure_and_unknown_tools_fail_closed(client, monkeypatch):
     provider(monkeypatch, [401])
     response = client.post("/api/v1/advisor/chat", json={"message": "Cost?", "lang": "en"})
     assert response.status_code == 503
+    assert "rejected the API key" in response.json()["error"]["message"]
+    assert "test-key" not in response.text
     provider(monkeypatch, [call("delete_all_data"), {"role": "assistant", "content": "Done"}])
     assert (
         client.post("/api/v1/advisor/chat", json={"message": "Cost?", "lang": "en"}).status_code
