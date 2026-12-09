@@ -119,6 +119,8 @@ For `qwen3`, the backend requests a direct answer with `think: false` and the mo
 
 With Ollama configured, the advisor answers simple waste-cost questions such as «كم تكلفة الهدر آخر 7 أيام؟» and the highest-cost ingredient suggestion directly from the waste ledger. These answers use complete days through yesterday and include the source period and ingredient table.
 
+For «كيف أقلل الهدر؟», it ranks recorded waste reasons by cost, using the last waste result's period in that conversation or the default 30 complete days. Ollama gets one short request to phrase the suggested kitchen action. If that request fails or exceeds its 22-second timeout, the report includes the built-in action for the recorded reason.
+
 ### Run AI with OpenAI
 
 Set these values in `backend/.env` and restart FastAPI:

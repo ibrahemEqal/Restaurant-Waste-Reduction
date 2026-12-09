@@ -65,11 +65,11 @@ def require_configuration():
         )
 
 
-def openai_payload(model, messages, tools, required, json_schema):
+def openai_payload(model, messages, tools, required, json_schema, max_tokens):
     payload = {
         "model": model,
         "messages": messages,
-        "max_completion_tokens": 1200,
+        "max_completion_tokens": max_tokens,
         "store": False,
     }
     if tools:
@@ -84,7 +84,7 @@ def openai_payload(model, messages, tools, required, json_schema):
     return payload
 
 
-def complete(messages, tools=None, required=False, json_schema=None, timeout=None):
+def complete(messages, tools=None, required=False, json_schema=None, timeout=None, max_tokens=1200):
     global _last_success
     require_configuration()
     cfg = get_settings()
@@ -97,11 +97,15 @@ def complete(messages, tools=None, required=False, json_schema=None, timeout=Non
         if local:
             url = OLLAMA_URL
             headers = {}
-            payload = ollama.request_payload(cfg.llm_model, messages, tools, required, json_schema)
+            payload = ollama.request_payload(
+                cfg.llm_model, messages, tools, required, json_schema, max_tokens
+            )
         else:
             url = OPENAI_URL
             headers = {"Authorization": f"Bearer {cfg.llm_api_key.get_secret_value()}"}
-            payload = openai_payload(cfg.llm_model, messages, tools, required, json_schema)
+            payload = openai_payload(
+                cfg.llm_model, messages, tools, required, json_schema, max_tokens
+            )
         with httpx.Client(timeout=budget, follow_redirects=False, trust_env=not local) as client:
             response = client.post(url, headers=headers, json=payload)
             response.raise_for_status()

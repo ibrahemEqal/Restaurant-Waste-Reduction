@@ -269,6 +269,58 @@ def test_ollama_advisor_reads_waste_totals_without_model(
     assert [entry["content"] for entry in history["messages"]] == [message, body["answer"]]
 
 
+@pytest.mark.parametrize("outcome", ["answer", "timeout", "length"])
+def test_ollama_waste_reduction_reuses_waste_period(client, monkeypatch, outcome):
+    data()
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+    prior = client.post(
+        "/api/v1/advisor/chat", json={"message": "كم تكلفة الهدر آخر 7 أيام؟", "lang": "ar"}
+    ).json()
+    rewrite = "ثبّت خطوات التجهيز وراجعها مع مسؤول الوردية."
+    requests = []
+
+    def handle(request):
+        requests.append(request)
+        payload = json.loads(request.content)
+        assert "tools" not in payload
+        assert payload["options"]["num_predict"] == 128
+        assert "خطأ تحضير" in payload["messages"][-1]["content"]
+        assert "آخر 7 أيام" not in request.content.decode()
+        if outcome == "timeout":
+            raise httpx.ReadTimeout("Timed out", request=request)
+        return httpx.Response(
+            200,
+            json={
+                "message": {"role": "assistant", "content": rewrite},
+                "done_reason": "length" if outcome == "length" else "stop",
+            },
+        )
+
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
+    )
+    response = client.post(
+        "/api/v1/advisor/chat",
+        json={
+            "message": "كيف اقلل الهدر ؟",
+            "lang": "ar",
+            "conversation_id": prior["conversation_id"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert len(requests) == 1
+    body = response.json()
+    assert "خطأ تحضير» (38.00 شيكل)" in body["answer"]
+    assert (rewrite if outcome == "answer" else "اعتمد بطاقة وصفة") in body["answer"]
+    assert body["sources"][0]["period"] == prior["sources"][0]["period"]
+    assert body["sources"][0]["label"]["en"] == "Waste by reason"
+    assert body["data"]["rows"] == [{"name": "خطأ تحضير", "cost": 38}]
+
+
 @pytest.mark.parametrize(
     ("failure", "expected_message"),
     [

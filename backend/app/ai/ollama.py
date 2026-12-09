@@ -4,7 +4,7 @@ import json
 from uuid import uuid4
 
 
-def request_payload(model, messages, tools, required, json_schema):
+def request_payload(model, messages, tools, required, json_schema, max_tokens):
     history = []
     names_by_call = {}
     for message in messages:
@@ -36,7 +36,7 @@ def request_payload(model, messages, tools, required, json_schema):
         "messages": history,
         "stream": False,
         "think": False,
-        "options": {"num_predict": 1200, "temperature": 0},
+        "options": {"num_predict": max_tokens, "temperature": 0},
     }
     if tools:
         payload["tools"] = [
@@ -71,4 +71,9 @@ def response_message(body):
                 "function": {"name": name, "arguments": json.dumps(arguments, ensure_ascii=False)},
             }
         )
-    return {"role": "assistant", "content": content, "tool_calls": calls}
+    return {
+        "role": "assistant",
+        "content": content,
+        "tool_calls": calls,
+        "finish_reason": body.get("done_reason"),
+    }

@@ -93,7 +93,8 @@ Contract version: **1.1.0**
 
 **Changed** (things FE must know)
 - All core FE analytics/intelligence/forecast/purchasing/simulator/advisor routes now have matching APIs. No frontend/IoT code was changed by BE.
-- Set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3:4b` to use the locally installed model on port 11434. OpenAI remains available with `LLM_PROVIDER=openai`, `LLM_MODEL`, and `LLM_API_KEY` on the backend. Missing/failed provider returns 503 `llm_unavailable`; waste parsing falls back to rules. Health reflects the last observed provider response.
+- Set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3:4b` to use the locally installed model on port 11434. OpenAI remains available with `LLM_PROVIDER=openai`, `LLM_MODEL`, and `LLM_API_KEY` on the backend. The general tool-calling advisor returns 503 `llm_unavailable` when its provider fails. Waste parsing falls back to rules. Health reflects the last observed provider response.
+- With Ollama configured, waste-cost questions use the ledger directly. The waste-reduction question ranks recorded reasons for the same period as the previous waste result. It uses one short model request and returns a ledger-based kitchen action if that request fails.
 - `DATA_MODEL.md` corrects the simulator's `/100` typo: percentages are fractions (`-0.15` = −15%), matching the unchanged API contract. It also records the exact statistical detection and baseline interval methods. A gap is not proof of waste/theft; savings/forecasts/simulations remain estimates.
 - Recommendation measurement needs complete before/after history. Demo mode may shorten a nonempty after window; results measured today stay outside periods ending yesterday.
 - Baseline demand requires sales history (409 otherwise); ranges are heuristic. AI numeric checks are a guard, not proof of semantic correctness. Sources disclose synthetic records.

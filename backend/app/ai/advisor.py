@@ -8,7 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from pydantic import Field, ValidationError
 from sqlalchemy import select
 
-from app.ai import llm
+from app.ai import llm, waste_advice
 from app.ml.forecast import Demand
 from app.models import Conversation, Message, Sale, WasteEntry
 from app.schemas import Input
@@ -51,6 +51,11 @@ WASTE_TOTAL_QUESTIONS = {
         r"(?: (?:in|over) the (?:last|past) (?P<days>[0-9]{1,3}) days?)?"
     ),
 }
+WASTE_REDUCTION_QUESTIONS = {
+    "ar": re.compile(r"كيف (?:بقدر )?(?:[أا]قلّ?ل|نقلّ?ل|[أا]خفّ?ف) (?:الهدر|هدر (?:الطعام|الأكل))"),
+    "en": re.compile(r"how (?:can i|can we|do i|do we|to) reduce (?:food )?waste"),
+}
+WASTE_REASON_LABEL = {"ar": "الهدر حسب السبب", "en": "Waste by reason"}
 
 
 class Args(Input):
@@ -94,7 +99,7 @@ def tool_schema():
     ]
 
 
-def call_tool(db, tool, values):
+def call_tool(db, tool, values, *, waste_by="ingredient"):
     args = Args.model_validate(values)
     if any(
         day is not None and (day.year < 1900 or day > now().date() + timedelta(days=365))
@@ -108,7 +113,7 @@ def call_tool(db, tool, values):
     if tool in ("get_overview", "compare_periods"):
         result = analytics.overview(db, start, end)
     elif tool == "get_waste_breakdown":
-        result = analytics.breakdown(Ledger(db, end), start, end, "ingredient")
+        result = analytics.breakdown(Ledger(db, end), start, end, waste_by)
     elif tool == "get_consumption":
         result = Ledger(db, end).consumption(start, end)
     elif tool == "get_anomalies":
@@ -158,6 +163,8 @@ def call_tool(db, tool, values):
     )
     result = jsonable_encoder(result)
     label = dict(LABELS[tool])
+    if tool == "get_waste_breakdown" and waste_by == "reason":
+        label = WASTE_REASON_LABEL
     if "seed" in result["data_sources"]:
         label = {
             "ar": label["ar"] + " (تتضمن بيانات تجريبية)",
@@ -207,11 +214,17 @@ def bounded(value):
 def chart(results, lang):
     for key, result in results:
         if key == "get_waste_breakdown":
+            by_reason = result["by"] == "reason"
+            entity = (
+                {"ar": "السبب", "en": "Reason"}
+                if by_reason
+                else {"ar": "المكون", "en": "Ingredient"}
+            )
             return {
                 "kind": "table",
-                "title": LABELS[key],
+                "title": WASTE_REASON_LABEL if by_reason else LABELS[key],
                 "columns": [
-                    {"key": "name", "label": {"ar": "المكون", "en": "Ingredient"}, "unit": None},
+                    {"key": "name", "label": entity, "unit": None},
                     {"key": "cost", "label": {"ar": "التكلفة", "en": "Cost"}, "unit": "ILS"},
                 ],
                 "rows": [
@@ -221,9 +234,7 @@ def chart(results, lang):
     return None
 
 
-def waste_cost_answer(db, request):
-    question = " ".join(request.message.casefold().split()).rstrip("؟?!.")
-    question = question.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+def waste_cost_answer(db, request, question):
     match = WASTE_TOTAL_QUESTIONS[request.lang].fullmatch(question)
     top_ingredient = question == QUESTIONS[request.lang][0].casefold().rstrip("؟?")
     if match is None and not top_ingredient:
@@ -252,6 +263,30 @@ def waste_cost_answer(db, request):
         if "seed" in result["data_sources"]:
             answer += " These figures include synthetic data."
     return answer, [source], [(tool, result)]
+
+
+def local_waste_answer(db, request, conversation):
+    question = " ".join(request.message.casefold().split()).rstrip("؟?!.").rstrip()
+    question = question.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789"))
+    if not WASTE_REDUCTION_QUESTIONS[request.lang].fullmatch(question):
+        return waste_cost_answer(db, request, question)
+
+    last_sources = (
+        db.scalar(
+            select(Message.sources)
+            .where(Message.conversation_id == conversation.id, Message.role == "assistant")
+            .order_by(Message.id.desc())
+            .limit(1)
+        )
+        or []
+    )
+    tool = "get_waste_breakdown"
+    waste_labels = (LABELS[tool]["en"], WASTE_REASON_LABEL["en"])
+    period = next(
+        (s["period"] for s in last_sources if s["label"]["en"].startswith(waste_labels)), None
+    )
+    result, source = call_tool(db, tool, period or {}, waste_by="reason")
+    return waste_advice.recommendation(result, request.lang), [source], [(tool, result)]
 
 
 def model_answer(db, request, conversation):
@@ -342,7 +377,7 @@ def chat(db, request):
         db.add(conversation)
         db.flush()
 
-    direct = waste_cost_answer(db, request) if llm.use_local_provider() else None
+    direct = local_waste_answer(db, request, conversation) if llm.use_local_provider() else None
     answer, sources, results = direct or model_answer(db, request, conversation)
     data = chart(results, request.lang)
     db.add_all(
