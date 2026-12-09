@@ -105,17 +105,19 @@ Purchasing projects eligible batches FEFO, subtracts stock that will expire unus
 ### Run AI on the Mac with Ollama
 
 1. Install and open [Ollama for macOS](https://ollama.com/download/mac). It runs on the CPU on an Intel Mac.
-2. Run `ollama pull qwen3:4b`. The default model download is about 2.5 GB.
+2. On an Intel Mac, start with `ollama pull qwen2.5:1.5b`. The [model download](https://ollama.com/library/qwen2.5:1.5b) is about 986 MB and supports Arabic and English.
 3. Set these values in the existing `backend/.env`, then restart FastAPI.
 
 ```dotenv
 LLM_PROVIDER=ollama
-LLM_MODEL=qwen3:4b
+LLM_MODEL=qwen2.5:1.5b
 ```
 
 WASTE connects to the local [Ollama chat API](https://docs.ollama.com/api/chat) at `127.0.0.1:11434`. The backend and Ollama must run on the same machine and the backend must run directly on the host for these instructions. No API key is needed. Model loading and CPU inference can make the first request slower.
 
-For `qwen3`, the backend requests a direct answer with `think: false` and the model's `/no_think` instruction. If the chat returns `503`, the message distinguishes connection, model lookup, timeout, and answer verification failures. The backend log includes provider request duration for failed calls.
+Check `ollama list` if an existing Qwen3 installation keeps timing out. The `qwen3:4b` digest `359d7dd4bcda` identifies the [thinking-only variant](https://ollama.com/library/qwen3:4b-thinking). It can still spend time reasoning when the chat asks for a direct answer. Use the smaller model above for CPU inference, or download the separate [qwen3:4b-instruct](https://ollama.com/library/qwen3:4b-instruct) tag if the computer can handle a 4B model. Set `LLM_MODEL` to the exact installed tag and restart FastAPI.
+
+If the chat returns `503`, the message distinguishes connection, model lookup, timeout, and answer verification failures. The backend log includes provider request duration for failed calls.
 
 With Ollama configured, the advisor answers simple waste-cost questions such as «كم تكلفة الهدر آخر 7 أيام؟» and the highest-cost ingredient suggestion directly from the waste ledger. These answers use complete days through yesterday and include the source period and ingredient table.
 

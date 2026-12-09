@@ -189,11 +189,14 @@ def test_failed_chat_cannot_save_an_orphan_or_execute_an_action(client, monkeypa
         assert db.scalar(select(func.count()).select_from(Conversation)) == 0
 
 
-def test_ollama_advisor_answers_open_questions_with_compact_data_and_history(client, monkeypatch):
+@pytest.mark.parametrize("model", ["qwen2.5:1.5b", "qwen3:4b"])
+def test_ollama_advisor_answers_open_questions_with_compact_data_and_history(
+    client, monkeypatch, model
+):
     data()
     cfg = get_settings()
     monkeypatch.setattr(cfg, "llm_provider", "ollama")
-    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+    monkeypatch.setattr(cfg, "llm_model", model)
     monkeypatch.setattr(cfg, "llm_api_key", SecretStr("cloud-secret"))
     requests = []
     question = "برأيك شو أراقب بالمطبخ هالأسبوع حتى ما تنكب المكونات؟"
@@ -207,7 +210,7 @@ def test_ollama_advisor_answers_open_questions_with_compact_data_and_history(cli
         requests.append(payload)
         assert payload["stream"] is False
         assert payload["think"] is False
-        assert payload["model"] == "qwen3:4b"
+        assert payload["model"] == model
         assert "tools" not in payload
         assert payload["options"]["num_predict"] == 240
         context = json.loads(
@@ -216,11 +219,12 @@ def test_ollama_advisor_answers_open_questions_with_compact_data_and_history(cli
         assert context["recorded_total_ils"] == 38
         assert context["reasons"] == [{"name": "خطأ تحضير", "ils": 38}]
         user_messages = [m["content"] for m in payload["messages"] if m["role"] == "user"]
+        marker = "\n/no_think" if model.startswith("qwen3:") else ""
         if len(requests) == 1:
-            assert user_messages == [f"{question}\n/no_think"]
+            assert user_messages == [f"{question}{marker}"]
             answer = first_answer
         else:
-            assert user_messages == [question, f"{followup}\n/no_think"]
+            assert user_messages == [question, f"{followup}{marker}"]
             assert payload["messages"][-2] == {"role": "assistant", "content": first_answer}
             answer = "قارن تكلفة أخطاء التحضير في الفترتين وسجّل كمية الهدر مع عدد الوجبات."
         return httpx.Response(
