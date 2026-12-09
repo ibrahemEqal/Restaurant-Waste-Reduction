@@ -212,8 +212,7 @@ def chart(results, lang):
 
 
 def chat(db, request):
-    if not llm.configured():
-        raise llm.unavailable()
+    llm.require_configuration()
     if request.conversation_id is not None:
         conversation = db.scalar(
             select(Conversation).where(Conversation.id == request.conversation_id).with_for_update()
@@ -235,6 +234,7 @@ def chat(db, request):
     )[::-1]
     prompt = (
         f"You are WASTE's restaurant advisor. Answer only in {request.lang}. "
+        f"Restaurant local date: {now().date().isoformat()}. "
         "Be brief and money-first. Call a data tool before answering. "
         "State metric periods. Mark data synthetic whenever data_sources includes seed. "
         "Use numbers from tools only; never invent facts or calculations. "
@@ -249,7 +249,7 @@ def chat(db, request):
     messages.extend({"role": m.role, "content": m.content} for m in previous)
     messages.append({"role": "user", "content": request.message})
     sources, results = [], []
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + llm.request_timeout()
     for turn in range(4):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -271,9 +271,9 @@ def chat(db, request):
                     tool = call["function"]["name"]
                     values = json.loads(call["function"]["arguments"])
                     result, source = call_tool(db, tool, values)
-                    results.append((tool, result))
-                    sources.append(source)
                     content = bounded(result)
+                    results.append((tool, content))
+                    sources.append(source)
                 except (ValueError, TypeError, KeyError, ValidationError, llm.DomainError) as exc:
                     content = {
                         "error": str(exc) if isinstance(exc, ValueError) else "Data unavailable"

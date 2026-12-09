@@ -187,3 +187,91 @@ def test_failed_chat_cannot_save_an_orphan_or_execute_an_action(client, monkeypa
     with database() as db:
         assert db.scalar(select(func.count()).select_from(WasteEntry)) == 1
         assert db.scalar(select(func.count()).select_from(Conversation)) == 0
+
+
+def test_ollama_advisor_uses_local_tools_without_sending_credentials(client, monkeypatch):
+    data()
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+    monkeypatch.setattr(cfg, "llm_api_key", SecretStr("cloud-secret"))
+    requests = []
+
+    def handle(request):
+        assert str(request.url) == "http://127.0.0.1:11434/api/chat"
+        assert "authorization" not in request.headers
+        payload = json.loads(request.content)
+        requests.append(payload)
+        assert payload["stream"] is False
+        assert payload["model"] == "qwen3:4b"
+        if len(requests) == 1:
+            assert any(t["function"]["name"] == "get_waste_breakdown" for t in payload["tools"])
+            assert "Call a listed tool now" in payload["messages"][0]["content"]
+            message = {
+                "role": "assistant",
+                "tool_calls": [{"function": {"name": "get_waste_breakdown", "arguments": {}}}],
+            }
+        else:
+            assert payload["messages"][-2]["tool_calls"][0]["function"]["arguments"] == {}
+            result = payload["messages"][-1]
+            assert result["tool_name"] == "get_waste_breakdown"
+            assert json.loads(result["content"])["total_cost"] == 38
+            message = {"role": "assistant", "content": "الهدر المسجل 38 شيكل."}
+        return httpx.Response(200, json={"message": message, "done": True})
+
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
+    )
+    response = client.post("/api/v1/advisor/chat", json={"message": "كم الهدر؟", "lang": "ar"})
+    assert response.status_code == 200, response.text
+    assert len(requests) == 2
+    assert response.json()["sources"][0]["period"]
+    assert response.json()["data"]["rows"][0]["cost"] == 38
+    assert client.get("/api/v1/health").json()["llm"] == "ok"
+
+
+def test_ollama_draft_schema_and_provider_error_fallback(client, monkeypatch):
+    cfg = get_settings()
+    monkeypatch.setattr(cfg, "llm_provider", "ollama")
+    monkeypatch.setattr(cfg, "llm_model", "qwen3:4b")
+    replies = iter([200, 404])
+
+    def handle(request):
+        payload = json.loads(request.content)
+        assert "ingredient_id" in payload["format"]["properties"]
+        status = next(replies)
+        if status == 404:
+            return httpx.Response(status, json={"error": "model not installed"})
+        result = {
+            "ingredient_id": 3,
+            "qty": 0.5,
+            "unit": "kg",
+            "reason": "overproduction",
+            "stage": "prep",
+        }
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "role": "assistant",
+                    "content": json.dumps(result),
+                }
+            },
+        )
+
+    monkeypatch.setattr(
+        httpx,
+        "Client",
+        lambda **kwargs: _HTTPX_CLIENT(transport=httpx.MockTransport(handle), **kwargs),
+    )
+    prompt = {"text": "نص كيلو موزريلا زايدة من التحضير", "lang": "ar"}
+    result = client.post("/api/v1/waste/parse", json=prompt)
+    assert result.status_code == 200
+    assert result.json()["parser"] == "llm"
+    assert result.json()["draft"]["estimated_cost"] == 19
+    result = client.post("/api/v1/waste/parse", json=prompt)
+    assert result.status_code == 200
+    assert result.json()["parser"] == "rules"
+    assert client.get("/api/v1/health").json()["llm"] == "unavailable"

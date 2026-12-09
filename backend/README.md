@@ -102,7 +102,22 @@ Forecasts currently serve `same_weekday_4week_baseline` only. XGBoost was cut fr
 
 Purchasing projects eligible batches FEFO, subtracts stock that will expire unused, adds safety stock and rounds up to pack sizes. The simulator uses fractions (`-0.15` = −15%), samples up to 28 historical days, reports lost sales and stock-out risk, and separates profit from fixed operating expenses. Its safety-stock/expiry effect is an explicit linear assumption. These endpoints are read-only and do not place orders or modify stock. Stock-out risk is the share of sampled item-days with demand above preparation, not the probability that any item runs out. Missing usual-preparation quantities fall back to the observed demand for that historical sample.
 
-For real AI requests, set these **server-side** environment variables (do not put keys in frontend files or commits):
+### Run AI on the Mac with Ollama
+
+1. Install and open [Ollama for macOS](https://ollama.com/download/mac). It runs on the CPU on an Intel Mac.
+2. Run `ollama pull qwen3:4b`. The default model download is about 2.5 GB.
+3. Set these values in the existing `backend/.env`, then restart FastAPI.
+
+```dotenv
+LLM_PROVIDER=ollama
+LLM_MODEL=qwen3:4b
+```
+
+WASTE connects to the local [Ollama chat API](https://docs.ollama.com/api/chat) at `127.0.0.1:11434`. The backend and Ollama must run on the same machine and the backend must run directly on the host for these instructions. No API key is needed. Model loading and CPU inference can make the first request slower.
+
+### Run AI with OpenAI
+
+Set these values in `backend/.env` and restart FastAPI:
 
 ```dotenv
 LLM_PROVIDER=openai
@@ -110,9 +125,11 @@ LLM_MODEL=<your-enabled-tool-calling-model>
 LLM_API_KEY=<your-server-secret>
 ```
 
-The adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and [function calling](https://developers.openai.com/api/docs/guides/function-calling). Only the OpenAI adapter is implemented today. No API key or model is bundled. No paid provider request was made during implementation; tests simulate HTTP responses, including tool calls, failures and invalid output.
+The adapter uses [Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create). Keep secrets in the backend environment. Test with the intended provider and model before a demo; automated tests simulate provider HTTP responses.
 
-The advisor's allowlisted tools invoke actual analytics services; they cannot execute SQL or write operational data. Each answer includes sources and periods, and source labels disclose synthetic data. A bounded tool loop, overall time budget and numeric-output checks reject unsupported numeric answers with `503 llm_unavailable`. Numeric checks do not prove every semantic claim; source review remains necessary. Provider failures do not save orphan conversations. Conversations are scoped to the repository's current single-restaurant demo, not production tenant isolation. Health reports the provider's last observed success only when configuration exists; it does not make a paid probe.
+For either provider, open **AI Advisor** with `VITE_API_MODE=live` and ask «شو أكثر مادة بتكلفني هدر؟». A live reply includes a data source and date range. To try the draft parser, use the text entry in Kitchen or `POST /api/v1/waste/parse` in Swagger. Health reports the last observed provider response, so it can show `llm: unavailable` before the first successful call.
+
+The advisor's allowlisted tools invoke actual analytics services; they cannot execute SQL or write operational data. Each answer includes sources and periods, and source labels disclose synthetic data. A bounded tool loop, overall time budget and numeric-output checks reject unsupported numeric answers with `503 llm_unavailable`. Numeric checks do not prove every semantic claim; source review remains necessary. Provider failures do not save orphan conversations. Conversations are scoped to the repository's current single-restaurant demo, not production tenant isolation.
 
 Waste parsing supports Arabic dialect, Western/Arabic digits, grams → kg, known aliases, ambiguous ingredients and incompatible units. Missing values are highlighted; a draft must be confirmed via `POST /waste`. The rules parser works without AI and is also the fallback when optional model extraction fails validation. Its confidence score is a heuristic, not a calibrated probability.
 

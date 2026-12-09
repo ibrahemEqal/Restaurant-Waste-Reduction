@@ -85,15 +85,15 @@ Contract version: **1.1.0**
 - BE-2.4: recommendation list/actions/measurement. Pending → accepted → applied; invalid transitions and insufficient measurement history return 409. Repeated actions preserve timestamps.
 - BE-2.5: `/simulate` uses fractional changes and reports baseline/scenario/deltas, lost sales, stock-out risk and explicit assumptions.
 - BE-2.6: `/waste/parse` handles dialect, digits, grams, aliases, unit conflicts and missing fields. Optional structured LLM extraction validates before server pricing; failure falls back to rules. Parsing never saves.
-- BE-3.1: advisor API, conversations/suggestions, read-only analytics tool calls, server-derived sources/table data, synthetic-data labels, bounded loop/deadline and unsupported-number rejection. Provider HTTP is tested with simulated responses; no real API key/model is configured or live provider verified.
+- BE-3.1: advisor API, conversations/suggestions, read-only analytics tool calls, server-derived sources/table data, synthetic-data labels, bounded loop/deadline and unsupported-number rejection. OpenAI and local Ollama adapters use tested HTTP request/response formats; a live provider needs local configuration.
 - Validation: 55 tests pass on PostgreSQL 16; migration upgrade/check/downgrade/re-upgrade and API smoke checks pass; ruff and formatting pass. Provider HTTP tests are simulated, not live billing/availability tests.
 
 **In progress / Next**
-- Configure a server-side LLM key/model for real-provider testing, then deployment. IoT, imports, trained model comparison and proposed auth/branches/business endpoints remain pending.
+- Configure and verify a provider in the demo environment, then deployment. IoT, imports, trained model comparison and proposed auth/branches/business endpoints remain pending.
 
 **Changed** (things FE must know)
 - All core FE analytics/intelligence/forecast/purchasing/simulator/advisor routes now have matching APIs. No frontend/IoT code was changed by BE.
-- `LLM_PROVIDER=openai`, `LLM_MODEL`, `LLM_API_KEY` are backend-only. Missing/failed provider returns 503 `llm_unavailable`; parsing still works via rules. Health reflects last observed provider success, without a paid probe.
+- Set `LLM_PROVIDER=ollama` and `LLM_MODEL=qwen3:4b` to use the locally installed model on port 11434. OpenAI remains available with `LLM_PROVIDER=openai`, `LLM_MODEL`, and `LLM_API_KEY` on the backend. Missing/failed provider returns 503 `llm_unavailable`; waste parsing falls back to rules. Health reflects the last observed provider response.
 - `DATA_MODEL.md` corrects the simulator's `/100` typo: percentages are fractions (`-0.15` = −15%), matching the unchanged API contract. It also records the exact statistical detection and baseline interval methods. A gap is not proof of waste/theft; savings/forecasts/simulations remain estimates.
 - Recommendation measurement needs complete before/after history. Demo mode may shorten a nonempty after window; results measured today stay outside periods ending yesterday.
 - Baseline demand requires sales history (409 otherwise); ranges are heuristic. AI numeric checks are a guard, not proof of semantic correctness. Sources disclose synthetic records.

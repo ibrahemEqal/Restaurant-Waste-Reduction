@@ -1,18 +1,28 @@
-"""Bounded Chat Completions adapter; provider credentials stay on the server."""
+"""Run the configured language model; provider credentials stay on the server."""
 
 import httpx
 
+from app.ai import ollama
 from app.config import get_settings
 from app.errors import DomainError
 
 _last_success = False
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 
 
 def configured():
     cfg = get_settings()
-    return cfg.llm_provider == "openai" and bool(
-        cfg.llm_model and cfg.llm_api_key.get_secret_value()
+    if not cfg.llm_model.strip():
+        return False
+    return cfg.llm_provider == "ollama" or (
+        cfg.llm_provider == "openai" and bool(cfg.llm_api_key.get_secret_value().strip())
     )
+
+
+def request_timeout():
+    # Leave room for model loading and CPU inference on a local machine.
+    return 90 if get_settings().llm_provider == "ollama" else 20
 
 
 def observed_available():
@@ -28,13 +38,19 @@ def unavailable():
     )
 
 
-def complete(messages, tools=None, required=False, json_schema=None, timeout=20):
-    global _last_success
+def require_configuration():
     if not configured():
-        raise unavailable()
-    cfg = get_settings()
+        raise DomainError(
+            503,
+            "llm_unavailable",
+            "Set an AI provider and model on the backend to start the advisor.",
+            "اضبط مزوّد الذكاء الاصطناعي والموديل على السيرفر لتشغيل المساعد.",
+        )
+
+
+def openai_payload(model, messages, tools, required, json_schema):
     payload = {
-        "model": cfg.llm_model,
+        "model": model,
         "messages": messages,
         "max_completion_tokens": 1200,
         "store": False,
@@ -48,19 +64,35 @@ def complete(messages, tools=None, required=False, json_schema=None, timeout=20)
             "type": "json_schema",
             "json_schema": {"name": "waste_draft", "strict": True, "schema": json_schema},
         }
+    return payload
+
+
+def complete(messages, tools=None, required=False, json_schema=None, timeout=None):
+    global _last_success
+    require_configuration()
+    cfg = get_settings()
+    local = cfg.llm_provider == "ollama"
+    budget = request_timeout()
+    if timeout is not None:
+        budget = min(budget, timeout)
     try:
-        with httpx.Client(timeout=min(20, timeout), follow_redirects=False) as client:
-            response = client.post(
-                "https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": f"Bearer {cfg.llm_api_key.get_secret_value()}"},
-                json=payload,
-            )
+        if local:
+            url = OLLAMA_URL
+            headers = {}
+            payload = ollama.request_payload(cfg.llm_model, messages, tools, required, json_schema)
+        else:
+            url = OPENAI_URL
+            headers = {"Authorization": f"Bearer {cfg.llm_api_key.get_secret_value()}"}
+            payload = openai_payload(cfg.llm_model, messages, tools, required, json_schema)
+        with httpx.Client(timeout=budget, follow_redirects=False, trust_env=not local) as client:
+            response = client.post(url, headers=headers, json=payload)
             response.raise_for_status()
-            message = response.json()["choices"][0]["message"]
+            body = response.json()
+        message = ollama.response_message(body) if local else body["choices"][0]["message"]
         if not isinstance(message, dict):
             raise ValueError("Invalid provider message")
         _last_success = True
         return message
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError):
         _last_success = False
         raise unavailable() from None
