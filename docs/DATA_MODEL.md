@@ -189,7 +189,8 @@ Worked example from the concept doc: need 25 kg, on hand 10 kg, safety 3 kg → 
 - **Baseline**: mean of the same weekday over the last 4 weeks.
 - **ML**: XGBoost (or GradientBoosting) with features: `dow`, `is_weekend` (Fri/Sat), `day_of_month`, `week_of_year`, `lag_7`, `lag_14`, `rolling_mean_7`, `rolling_mean_28`, `menu_item_id` (categorical).
 - Train on all but the last 14 days, evaluate MAPE on those 14 days for both models; serve the better one and report its name in `model`.
-- Interval: prediction ± 1.28 × residual std (≈80%).
+- Baseline slice: `same_weekday_4week_baseline` only; XGBoost comparison remains deferred.
+- Interval: prediction ± 1.28 × historical walk-forward residual std; a heuristic range, not calibrated coverage.
 - Ingredient needs = forecast × recipe.
 
 ## 7. Anomaly detection (F5)
@@ -198,8 +199,8 @@ Run on seed load, after any bulk data change, and via `POST /anomalies/run`.
 
 | Type | Method | Planted case |
 |---|---|---|
-| `consumption_spike` | Daily `variance_pct` per ingredient, grouped by weekday over the last 4–6 weeks. Flag a weekday whose mean variance exceeds the ingredient's overall mean by > 2σ **and** is > 15%. Evidence: sales on that weekday vs other days, recorded waste on that weekday, hour window with most waste. | Mozzarella, Thursdays, evening |
-| `waste_spike` | Weekly waste cost per ingredient vs trailing 4-week mean; flag z > 2. | Arugula spoilage, last 2 weeks |
+| `consumption_spike` | Measured daily `variance_pct` per ingredient over 6 weeks, grouped by weekday. Require at least 3 measured samples per weekday and 5 weekday groups. Flag a weekday mean > 15% and > mean of weekday means + 2σ of weekday means. Daily counts identify the day, not the time of unexplained consumption. | Mozzarella, Thursdays, evening |
+| `waste_spike` | Evaluate each of the two recent weeks against its own four preceding weeks; flag weekly cost > mean + 2σ (a rise above a zero-variance baseline also qualifies). | Arugula spoilage, last 2 weeks |
 | `expiry_risk` | Batch qty_remaining > forecast need until its expiry. | Fresh ravioli batch, 2 days |
 | `cost_change` | New batch unit_cost vs 30-day average > +10%. | Optional |
 
@@ -209,17 +210,20 @@ Each anomaly may create a `recommendation` (e.g. mozzarella spike → `adjust_po
 
 ## 8. What-If Simulator (F8)
 
+Inputs are fractions, matching the API: `-0.15` means a 15% reduction.
+
 Input: `menu_item_id | null`, `prep_change_pct`, `portion_change_pct`, `safety_stock_change_pct`, `horizon_days`.
 
 Using each of the last 28 days as an equally likely sample of demand `d` per item:
 ```
 prep p            = usual_prep_qty (prepped items) ; for non-prepped items p = d
-p'                = p × (1 + prep_change_pct/100)
-overprod_units    = max(0, p' − d)          → waste cost via recipe × unit_cost
+p'                = p × (1 + prep_change_pct)
+overprod_units    = max(0, p' − d)
+overprod_waste_cost = overprod_units × recipe_qty × (1 + portion_change_pct) × unit_cost
 lost_units        = max(0, d − p')          → lost revenue = lost_units × price
 stockout_risk     = share of sample days with d > p'
-food_cost         = Σ min(d, p') × recipe_qty × (1 + portion_change_pct/100) × unit_cost
-expiry_waste      = baseline expiry waste × (1 + 0.5 × safety_stock_change_pct/100)   # stated assumption
+food_cost         = Σ min(d, p') × recipe_qty × (1 + portion_change_pct) × unit_cost
+expiry_waste      = baseline expiry waste × (1 + 0.5 × safety_stock_change_pct)   # stated assumption
 revenue           = Σ min(d, p') × price
 profit            = revenue − food_cost − overprod_waste_cost − expiry_waste
 monthly figures   = horizon figures × 30 / horizon_days

@@ -77,20 +77,36 @@ Contract version: **1.1.0**
 
 ## BE — Teammate
 
-**Done**
-- 
+**Implemented on `be/core-inventory`, PR #8 (pending review/merge)**
+- BE-0 / BE-1: FastAPI/Postgres/Alembic, shared catalog, 90-day balanced synthetic history (S1–S8), inventory/FEFO, sales, waste, consumption and financial analytics.
+- BE-2.1 (baseline scope): `/forecast/demand`, `/forecast/ingredients`, `/forecast/accuracy`; frozen information boundary and walk-forward evaluation. Model is `same_weekday_4week_baseline`; XGBoost comparison is deferred.
+- BE-2.2: `/recommendations/purchasing`, expiry-aware FEFO projection, safety stock, pack rounding and order-by dates; no inventory changes or automatic orders.
+- BE-2.3: persisted consumption/waste/expiry anomalies; `/anomalies`, detail/status changes and `/anomalies/run`; reruns deduplicate and preserve decisions. Seed runs detection automatically; overview counts actual open rows.
+- BE-2.4: recommendation list/actions/measurement. Pending → accepted → applied; invalid transitions and insufficient measurement history return 409. Repeated actions preserve timestamps.
+- BE-2.5: `/simulate` uses fractional changes and reports baseline/scenario/deltas, lost sales, stock-out risk and explicit assumptions.
+- BE-2.6: `/waste/parse` handles dialect, digits, grams, aliases, unit conflicts and missing fields. Optional structured LLM extraction validates before server pricing; failure falls back to rules. Parsing never saves.
+- BE-3.1: advisor API, conversations/suggestions, read-only analytics tool calls, server-derived sources/table data, synthetic-data labels, bounded loop/deadline and unsupported-number rejection. OpenAI and local Ollama adapters use tested HTTP request/response formats; a live provider needs local configuration.
+- Validation: 55 tests pass on PostgreSQL 16; migration upgrade/check/downgrade/re-upgrade and API smoke checks pass; ruff and formatting pass. Provider HTTP tests are simulated, not live billing/availability tests.
 
 **In progress / Next**
-- BE-0.1 → BE-0.4
+- Configure and verify a provider in the demo environment, then deployment. IoT, imports, trained model comparison and proposed auth/branches/business endpoints remain pending.
 
-**Changed** (contract additions, env vars, URLs)
-- 
+**Changed** (things FE must know)
+- All core FE analytics/intelligence/forecast/purchasing/simulator/advisor routes now have matching APIs. No frontend/IoT code was changed by BE.
+- Set `LLM_PROVIDER=ollama` and `LLM_MODEL` to an installed tag on port 11434. Start with `qwen2.5:1.5b` on an Intel Mac. OpenAI remains available with `LLM_PROVIDER=openai`, `LLM_MODEL`, and `LLM_API_KEY` on the backend. The general tool-calling advisor returns 503 `llm_unavailable` when its provider fails. Waste parsing falls back to rules. Health reflects the last observed provider response.
+- With Ollama configured, waste-cost questions use the ledger directly. The waste-reduction question ranks recorded reasons for the same period as the previous waste result. It uses one short model request and returns a ledger-based kitchen action if that request fails.
+- Open-ended Ollama chat uses a compact ledger summary and recent conversation turns in a single model request. Comparison, purchasing and expiry questions can include the corresponding read-only data. OpenAI selects read-only analytics tools for restaurant-specific facts, including waste by reason, and can answer general follow-ups without a tool or chart.
+- `DATA_MODEL.md` corrects the simulator's `/100` typo: percentages are fractions (`-0.15` = −15%), matching the unchanged API contract. It also records the exact statistical detection and baseline interval methods. A gap is not proof of waste/theft; savings/forecasts/simulations remain estimates.
+- Recommendation measurement needs complete before/after history. Demo mode may shorten a nonempty after window; results measured today stay outside periods ending yesterday.
+- Baseline demand requires sales history (409 otherwise); ranges are heuristic. AI numeric checks are a guard, not proof of semantic correctness. Sources disclose synthetic records.
+- The backend still supports one restaurant/branch: unknown `branch_id` values return 422 instead of incorrectly labeled figures. Authorization headers are accepted for FE compatibility, but do not provide authentication in the demo.
+- Contract remains v1.2.0 (shift breakdown accepted earlier). Startup, configuration, actual scope and validation instructions: `backend/README.md`.
 
 **Questions for FE**
-- 
+- The additional phase 5–7 business proposals are not implemented yet. Please keep their mock/live scope clear; they must not be represented as live services.
 
 **Issues found in FE**
-- 
+- None added in this slice.
 
 ---
 
