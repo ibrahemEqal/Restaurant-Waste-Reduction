@@ -287,6 +287,7 @@ class SettingsOut(BaseModel):
     today: date
     data_range: Period
     data_sources: dict[str, bool]
+    demo_mode: bool = False
 
 
 class ExpiringOut(BaseModel):

@@ -52,6 +52,7 @@ export type Settings = {
   today: string
   data_range: Period
   data_sources: { seed: boolean; import: boolean; app: boolean }
+  demo_mode?: boolean
 }
 
 export type DemoResetResult = { status: 'ok'; seeded_at: string }

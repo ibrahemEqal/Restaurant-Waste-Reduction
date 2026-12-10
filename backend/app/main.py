@@ -8,6 +8,8 @@ from app.routers.advisor import router as advisor_router
 from app.routers.analytics import router as analytics_router
 from app.routers.core import router
 from app.routers.intelligence import router as intelligence_router
+from app.routers.iot import router as iot_router
+from app.routers.release import router as release_router
 
 app = FastAPI(title="WASTE API", version="0.1.0")
 
@@ -34,6 +36,8 @@ app.include_router(router)
 app.include_router(analytics_router)
 app.include_router(intelligence_router)
 app.include_router(advisor_router)
+app.include_router(release_router)
+app.include_router(iot_router)
 
 # CORS wraps scope errors as well as successful API responses.
 app.add_middleware(

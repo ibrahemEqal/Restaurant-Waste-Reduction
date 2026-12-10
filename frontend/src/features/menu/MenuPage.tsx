@@ -1,3 +1,4 @@
+import { API_MODE } from '@/api/client'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +16,7 @@ type Tab = 'recipes' | 'engineering'
 export function MenuPage() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
-  const tab: Tab = params.get('tab') === 'engineering' ? 'engineering' : 'recipes'
+  const tab: Tab = API_MODE === 'mock' && params.get('tab') === 'engineering' ? 'engineering' : 'recipes'
   const [adding, setAdding] = useState(false)
   const setTab = (next: Tab) =>
     setParams(
@@ -47,7 +48,7 @@ export function MenuPage() {
           onChange={setTab}
           options={[
             { value: 'recipes', label: t('menu.tabRecipes') },
-            { value: 'engineering', label: t('menu.tabEngineering') },
+            ...(API_MODE === 'mock' ? [{ value: 'engineering' as const, label: t('menu.tabEngineering') }] : []),
           ]}
         />
       </div>

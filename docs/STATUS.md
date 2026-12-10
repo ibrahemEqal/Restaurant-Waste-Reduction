@@ -115,6 +115,13 @@ Contract version: **1.1.0**
 |---|---|---|---|---|
 | | | | | |
 
+## Submission build · 9 Dec 2026
+
+- The submission branch combines the frontend, backend, shared seed data and optional scale firmware.
+- Live: main branch, inventory, menu, sales, waste, reports, open-anomaly alerts, scale readings, forecast, recommendations, simulator and advisor.
+- Mock: proposed login and multi-branch workflows, supplier, budget, impact, rescue, knowledge, benchmark, portion, CSV, waste forecast and menu engineering screens.
+- The root README gives clean setup and demo steps. Synthetic records and demo-only screens are identified by mode.
+
 ## Checkpoints
 | Checkpoint | When | Result |
 |---|---|---|

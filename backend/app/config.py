@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     llm_provider: str = "openai"
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
+    iot_device_token: SecretStr = SecretStr("")
 
 
 @lru_cache

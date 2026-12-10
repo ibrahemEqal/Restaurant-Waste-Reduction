@@ -116,6 +116,16 @@ class WasteEntry(Base):
     data_source: Mapped[str] = mapped_column(default="app")
 
 
+class ScaleReading(Base):
+    __tablename__ = "iot_readings"
+    __table_args__ = (CheckConstraint("weight_kg > 0"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(100))
+    weight_kg: Mapped[Decimal] = mapped_column(QTY)
+    measured_at: Mapped[datetime] = mapped_column(UTCDateTime())
+    status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+
+
 class WasteAllocation(Base):
     """Exact FEFO allocations allow deleting a waste entry without inventing stock."""
 
@@ -178,6 +188,7 @@ class Anomaly(Base):
     status: Mapped[str] = mapped_column(default="open")
     detected_at: Mapped[datetime] = mapped_column(UTCDateTime())
     fingerprint: Mapped[str] = mapped_column(unique=True)
+    alert_read: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
 
 class Conversation(Base):

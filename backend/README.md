@@ -1,6 +1,6 @@
 # WASTE backend
 
-FastAPI + SQLAlchemy + PostgreSQL 16. Responses follow `../docs/API_CONTRACT.md` v1.2.0. All routes are under `/api/v1`; interactive documentation is at `/docs`.
+FastAPI + SQLAlchemy + PostgreSQL 16. Responses follow `../docs/API_CONTRACT.md` v1.3.0. All routes are under `/api/v1`; interactive documentation is at `/docs`.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ From `backend/`, with Python 3.12+, uv, and Docker Compose installed:
 ```sh
 cp .env.example .env
 uv sync --frozen
-docker compose up -d db
+docker compose up -d --wait db
 uv run alembic upgrade head
 uv run python -m app.seed
 uv run fastapi dev app/main.py
@@ -35,6 +35,9 @@ VITE_API_BASE_URL=http://localhost:8000/api/v1
 Restart Vite after changing those values. The latest frontend contains feature pages; Dashboard, Consumption, Waste, Inventory and Sales now have real backend services to call. Endpoints outside the implemented list still return a contract-shaped 404. Authentication, branch isolation and the broader proposed business endpoints are separate work. Unsupported `branch_id` values are rejected with 422 rather than silently returning main-branch figures. Authorization headers are allowed for frontend compatibility but are not authentication in this demo scope.
 
 ## Implemented
+
+- `GET /branches`, `GET /analytics/branches`, `GET/PATCH /alerts`, `GET /reports/summary`
+- Scale ingestion, listing, assignment and discard under `/iot/readings`, plus `POST /iot/simulate`
 
 - `GET /health`, `/settings`
 - `GET/POST /ingredients`, `PATCH /ingredients/{id}`

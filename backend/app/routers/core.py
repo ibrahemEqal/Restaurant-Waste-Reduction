@@ -7,6 +7,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app import schemas as s
+from app.config import get_settings
 from app.db import get_db
 from app.errors import DomainError
 from app.models import (
@@ -87,6 +88,7 @@ def settings(db: DB):
         "today": today,
         "data_range": {"from": min(times, default=today), "to": max(times, default=today)},
         "data_sources": {k: k in sources for k in ("seed", "import", "app")},
+        "demo_mode": get_settings().demo_mode,
     }
 
 

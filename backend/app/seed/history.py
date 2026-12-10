@@ -20,6 +20,7 @@ from app.models import (
     Recommendation,
     Restaurant,
     Sale,
+    ScaleReading,
     StockCount,
     WasteAllocation,
     WasteEntry,
@@ -466,6 +467,7 @@ def reset_demo(db):
     for model in (
         Message,
         Conversation,
+        ScaleReading,
         WasteAllocation,
         Recommendation,
         Anomaly,

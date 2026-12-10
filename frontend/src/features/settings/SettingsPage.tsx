@@ -81,7 +81,7 @@ export function SettingsPage() {
           )}
         </Section>
 
-        <Section title={t('auth.account')} icon={<UserRound className="size-4 text-brand-700" aria-hidden />}>
+        {API_MODE === 'mock' && <Section title={t('auth.account')} icon={<UserRound className="size-4 text-brand-700" aria-hidden />}>
           {user ? (
             <>
               <dl className="flex flex-col gap-2">
@@ -105,7 +105,7 @@ export function SettingsPage() {
               </Link>
             </>
           )}
-        </Section>
+        </Section>}
 
         <Section title={t('settings.data')} icon={<Database className="size-4 text-brand-700" aria-hidden />}>
           {settings.isPending ? (
@@ -145,13 +145,13 @@ export function SettingsPage() {
               {health.data && <p className="tabular text-xs text-muted">{t('settings.version', { version: health.data.version })}</p>}
             </dl>
           )}
-          <Link to="/settings/import" className="mt-4 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium hover:bg-cream-100">
+          {API_MODE === 'mock' && <Link to="/settings/import" className="mt-4 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium hover:bg-cream-100">
             <FileUp className="size-4" aria-hidden />
             {t('settings.importLink')}
-          </Link>
+          </Link>}
         </Section>
 
-        <Section title={t('settings.demo')} icon={<RotateCcw className="size-4 text-brand-700" aria-hidden />}>
+        {(API_MODE === 'mock' || s?.demo_mode) && <Section title={t('settings.demo')} icon={<RotateCcw className="size-4 text-brand-700" aria-hidden />}>
           <p className="text-sm text-muted">{t('settings.demoBody')}</p>
           <Button variant="secondary" className="self-start" disabled={reset.isPending} onClick={() => setConfirming(true)}>
             <RotateCcw className="size-4" aria-hidden />
@@ -168,7 +168,7 @@ export function SettingsPage() {
               {reset.error instanceof ApiClientError ? reset.error.userMessage(lang) : t('common.error')}
             </p>
           )}
-        </Section>
+        </Section>}
 
         <Section title={t('settings.install')} icon={<Smartphone className="size-4 text-brand-700" aria-hidden />}>
           <p className="text-sm text-muted">{isStandalone() ? t('settings.installed') : t('settings.installBody')}</p>

@@ -1,3 +1,4 @@
+import { API_MODE } from '@/api/client'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDemandForecast, useForecastAccuracy, useIngredientForecast } from '@/api/hooks/forecast'
@@ -145,7 +146,7 @@ export function ForecastPage() {
           </ChartCard>
         </div>
 
-        <WasteForecastSection />
+        {API_MODE === 'mock' && <WasteForecastSection />}
       </div>
     </>
   )

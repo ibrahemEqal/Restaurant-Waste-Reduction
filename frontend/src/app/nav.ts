@@ -1,3 +1,4 @@
+import { API_MODE } from '@/api/client'
 import {
   Bell,
   Bot,
@@ -98,5 +99,11 @@ export const kitchenNav: NavItem[] = [
   { path: '/portions', labelKey: 'nav.portionsShort', icon: Camera, task: 'FE-7.3' },
   { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
 ]
+
+const demoRoutes = new Set([
+  '/suppliers', '/budget', '/benchmarks', '/portions', '/impact', '/rescue',
+  '/knowledge', '/users', '/settings/import', '/login',
+])
+export const availableRoute = (path: string) => API_MODE === 'mock' || !demoRoutes.has(path)
 
 export const allNavItems: NavItem[] = [...managerNav.flatMap((g) => g.items), ...kitchenNav]

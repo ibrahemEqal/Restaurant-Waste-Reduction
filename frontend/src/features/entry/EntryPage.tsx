@@ -1,3 +1,4 @@
+import { API_MODE } from '@/api/client'
 import { FileUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
@@ -26,7 +27,7 @@ export function EntryPage() {
         title={t('nav.entry')}
         description={t('entry.description')}
         actions={
-          <Link to="/settings/import" className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium hover:bg-cream-100">
+          API_MODE === 'mock' && <Link to="/settings/import" className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium hover:bg-cream-100">
             <FileUp className="size-4" aria-hidden />
             {t('entry.importCsv')}
           </Link>

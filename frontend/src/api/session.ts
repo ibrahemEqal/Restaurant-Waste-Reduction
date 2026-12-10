@@ -6,8 +6,9 @@ import { useSyncExternalStore } from 'react'
  */
 export type Session = { token: string | null; branchId: number | null }
 
-const TOKEN_KEY = 'waste.token'
-const BRANCH_KEY = 'waste.branch'
+const mode = import.meta.env.VITE_API_MODE === 'live' ? 'live' : 'mock'
+const TOKEN_KEY = `waste.${mode}.token`
+const BRANCH_KEY = `waste.${mode}.branch`
 
 function read(): Session {
   const branch = Number(localStorage.getItem(BRANCH_KEY))

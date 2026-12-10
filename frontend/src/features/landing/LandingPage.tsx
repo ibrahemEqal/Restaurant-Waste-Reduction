@@ -1,3 +1,4 @@
+import { API_MODE } from '@/api/client'
 import { Bot, ChefHat, HandHeart, LineChart, Scale, ShieldCheck, ShoppingCart, Trash2, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -29,9 +30,9 @@ export function LandingPage() {
             <span className="text-lg font-bold tracking-wide text-cream-500">{t('app.name')}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Link to="/login" className="rounded-full px-3 py-1.5 text-sm font-medium text-cream-300 hover:text-cream-50">
+            {API_MODE === 'mock' && <Link to="/login" className="rounded-full px-3 py-1.5 text-sm font-medium text-cream-300 hover:text-cream-50">
               {t('auth.signIn')}
-            </Link>
+            </Link>}
             <LangToggle onBrand />
           </div>
         </div>

@@ -1,6 +1,6 @@
 # API Contract — WASTE
 
-**Version: 1.2.0** · Updated 8 Dec 2026 (additive shift breakdown) · Owner of changes: see root `CLAUDE.md` Rule 2.
+**Version: 1.3.0** · Updated 9 Dec 2026 (submission integration) · Owner of changes: see root `CLAUDE.md` Rule 2.
 
 - Base URL: `{API_BASE}/api/v1` (local: `http://localhost:8000/api/v1`)
 - JSON only, `snake_case` keys, UTF-8.
@@ -74,7 +74,8 @@ HTTP status codes: `200` ok, `201` created, `204` deleted, `400`/`422` validatio
   "timezone": "Asia/Hebron",
   "today": "2026-12-07",
   "data_range": { "from": "2026-09-08", "to": "2026-12-06" },
-  "data_sources": { "seed": true, "import": false, "app": true }
+  "data_sources": { "seed": true, "import": false, "app": true },
+  "demo_mode": false
 }
 ```
 
@@ -589,9 +590,16 @@ type ImportResult = {
 ```
 Imported rows get `data_source = "import"`. After an import, FE should call `POST /anomalies/run`.
 
+## 14. Submission views (additive)
+
+- `GET /branches` lists the configured main branch, with `id`, localized `name` and `city`, and `is_demo`. `GET /analytics/branches?from&to` returns `period`, `ranked_by: "waste_pct"`, and rows with the branch, rank, sales, meals, waste cost/rate, food-cost rate and waste per meal. One branch is configured in this release.
+- `GET /alerts?status=all|unread` returns `items`, `total` and `unread`. Each open anomaly yields an alert with `id`, `type: "anomaly"`, severity, localized title and body, link, timestamp and read state. `PATCH /alerts/{id}` accepts `{ "read": true }` and persists the state.
+- `GET /reports/summary?period=day|week|month&date` returns `period_type`, `period`, `previous_period`, `kpis`, `top_losses`, `waste_by_reason`, `anomalies`, `recommendations` and `generated_at`. The end date defaults to yesterday. Periods cover 1, 7 or 30 inclusive days.
+
 ## Changelog
 | Version | Date | Lane | Change |
 |---|---|---|---|
 | 1.0.0 | 2026-12-07 | both | Initial contract |
+| 1.3.0 | 2026-12-09 | both | Add submission views and settings.demo_mode. Implement scale contract. |
 | 1.2.0 | 2026-12-08 | BE | Add `by=shift` waste breakdown to match the FE proposal; clarify mixed-unit quantity nulls and attribution. |
 | 1.1.0 | 2026-12-07 | both | Real Juthoor menu: `MenuCategory` now has the restaurant's 18 sections; `IngredientCategory` adds `hookah`; `WasteSource` adds `import`; `GET /menu-categories`; `settings.data_sources`; `POST /data/clear-seed`; §13 import. Examples switched from chicken to the menu's real ingredients. |
