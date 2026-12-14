@@ -24,6 +24,7 @@ import { ingredientById, ingredientRef, ingredients } from './fixtures/seed'
 import { consumption, demandForecast } from './intelligence'
 import type { ProposedAdvisorSource } from '@/api/proposed'
 import { findDoc } from './knowledge'
+import { feedbackAnalytics, feedbackInsights } from './feedback'
 
 type Lang = 'ar' | 'en'
 
@@ -434,7 +435,37 @@ function fallback(lang: Lang): Answer {
   }
 }
 
+/** Customer ratings: numbers from feedback analytics, advice from the insights (FE-9.4). */
+function feedbackAnswer(lang: Lang): Answer {
+  const p = { from: addDays(db.state.today, -30), to: addDays(db.state.today, -1) }
+  const a = feedbackAnalytics(p)
+  const top = feedbackInsights(p).insights.filter((i) => i.kind !== 'keep').slice(0, 2)
+  const worst = a.dishes.slice(0, 5)
+  const n = (v: number | null) => (v === null ? '—' : v.toFixed(1))
+  const lines = top.map((i) => `- **${i.title[lang]}** (${lang === 'ar' ? `${i.evidence.comment_count} تعليق` : `${i.evidence.comment_count} comments`}): ${i.advice[lang]}`)
+  const answer =
+    lang === 'ar'
+      ? `**معدل التقييم آخر 30 يوم: ${n(a.summary.avg_rating)} من 5** (${a.summary.count} تقييم، قبلها ${n(a.summary.previous_avg_rating)}).\n\nأهم اللي لازم ينصلح:\n${lines.join('\n')}\n\nالأسباب "مرجّحة" من التعليقات، مش مؤكدة.`
+      : `**Average rating, last 30 days: ${n(a.summary.avg_rating)} of 5** (${a.summary.count} ratings, ${n(a.summary.previous_avg_rating)} before).\n\nWhat to fix first:\n${lines.join('\n')}\n\nCauses are "likely", read from the comments, not certain.`
+  return {
+    answer,
+    sources: [{ kind: 'metric', label: { ar: 'تقييمات الزباين', en: 'Customer ratings' }, period: p, sql: 'SELECT menu_item_id, AVG(rating), COUNT(*) FROM feedback WHERE created_at BETWEEN :from AND :to GROUP BY 1' }],
+    data: {
+      kind: 'table',
+      title: { ar: 'الأصناف الأقل تقييماً', en: 'Lowest rated dishes' },
+      columns: [
+        { key: 'dish', label: { ar: 'الصنف', en: 'Dish' }, unit: null },
+        { key: 'rating', label: { ar: 'المعدل', en: 'Average' }, unit: null },
+        { key: 'count', label: { ar: 'عدد التقييمات', en: 'Ratings' }, unit: null },
+      ],
+      rows: worst.map((d) => ({ dish: d.menu_item.name[lang], rating: d.avg_rating, count: d.count })),
+    },
+    suggested_questions: lang === 'ar' ? ['شو لازم أحضّر بكرة؟', 'ليش خسرنا مصاري أكثر هالأسبوع؟'] : ['What should I prep tomorrow?', 'Why did we lose more money this week?'],
+  }
+}
+
 const INTENTS: [RegExp, (lang: Lang) => Answer][] = [
+  [/(تقييم|تقيم|زباين|زبائن|ريفيو|رأي|feedback|rating|review|customer)/, feedbackAnswer],
   [/(حضر|تحضير|بكره|بكرا|prep|tomorrow|forecast|تنبؤ)/, prepTomorrow],
   [/(ينتهي|تنتهي|منتهي|صلاحي|expir)/, expiringSoon],
   [/(فرق|وصفات|استهلاك|غير مفسر|variance|recipe|usage|unexplained)/, varianceAnswer],
