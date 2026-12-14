@@ -1,7 +1,7 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { AlertsBell } from '@/components/common/AlertsBell'
 import { BranchNotice } from '@/components/common/BranchNotice'
 import { BranchSwitcher } from '@/components/common/BranchSwitcher'
@@ -18,13 +18,13 @@ import { useRole } from '../role'
 function Brand({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className="flex items-center gap-3">
+    <Link to="/" aria-label={t('focused.home')} className="flex items-center gap-3 rounded-xl">
       <img src="/logo.png" alt="" className={cn('rounded-xl', compact ? 'size-9' : 'size-11')} />
       <div className="leading-tight">
         <div className="text-lg font-bold tracking-wide text-cream-500">{t('app.name')}</div>
         <div className="text-xs text-cream-300">{t('app.restaurant')}</div>
       </div>
-    </div>
+    </Link>
   )
 }
 
@@ -42,7 +42,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
               <li key={item.path}>
                 <NavLink
                   to={item.path}
-                  end={item.path === '/'}
+                  end={item.path === '/dashboard'}
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
@@ -104,9 +104,9 @@ function ManagerShell() {
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setDrawerOpen(true)} aria-label={t('common.openMenu')}>
             <Menu className="size-5" aria-hidden />
           </Button>
-          <div className="lg:hidden">
-            <img src="/logo.png" alt={t('app.restaurant')} className="size-8 rounded-lg" />
-          </div>
+          <Link to="/" aria-label={t('focused.home')} className="rounded-lg lg:hidden">
+            <img src="/logo.png" alt="" className="size-8 rounded-lg" />
+          </Link>
           <BranchSwitcher className="hidden w-56 md:flex" />
           <div className="ms-auto flex items-center gap-2">
             <AlertsBell />

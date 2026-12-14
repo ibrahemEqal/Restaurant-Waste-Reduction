@@ -4,7 +4,7 @@ import { type Role, useRole } from '@/app/role'
 import { cn } from '@/lib/utils'
 
 const ROLES: Role[] = ['manager', 'kitchen']
-const HOME: Record<Role, string> = { manager: '/', kitchen: '/kitchen' }
+const HOME: Record<Role, string> = { manager: '/dashboard', kitchen: '/kitchen' }
 
 export function RoleSwitch({ onBrand = false }: { onBrand?: boolean }) {
   const { t } = useTranslation()
