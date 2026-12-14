@@ -6,7 +6,10 @@ import { allNavItems, availableRoute, workflow } from './nav'
 // Built pages load on demand so charts and forms stay out of the first download.
 const loadWorkflow = () => import('@/features/journey/WorkflowPage').then((m) => ({ Component: m.WorkflowPage }))
 
+const loadInvestigation = () => import('@/features/investigation/InvestigationPage').then((m) => ({ Component: m.InvestigationPage }))
+
 const pages: Record<string, RouteObject['lazy']> = {
+  '/investigate': loadInvestigation,
   '/overview': () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })),
   '/inventory': () => import('@/features/inventory/InventoryPage').then((m) => ({ Component: m.InventoryPage })),
   '/waste': () => import('@/features/waste/WastePage').then((m) => ({ Component: m.WastePage })),
@@ -70,6 +73,7 @@ export const router = createBrowserRouter([
       { index: true, lazy: () => import('@/features/journey/TodayPage').then((m) => ({ Component: m.TodayPage })) },
       ...workflow.filter((section) => section.path !== '/').map((section) => ({ path: section.path.slice(1), lazy: loadWorkflow })),
       ...pageRoutes,
+      { path: 'investigate/:ingredient', lazy: loadInvestigation },
       ...extraRoutes.filter((route) => availableRoute('/' + route.path)),
       { path: '*', element: <Navigate to="/" replace /> },
     ],

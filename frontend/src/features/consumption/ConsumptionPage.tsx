@@ -12,17 +12,20 @@ import { VarianceBadge } from '@/components/common/VarianceBadge'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { investigationPeriod } from '@/features/investigation/cases'
 import { useLang } from '@/i18n'
-import { formatPct, localized } from '@/lib/format'
-import { usePeriod } from '@/lib/period'
+import { formatDate, formatPct, localized } from '@/lib/format'
+import { type PeriodPreset, usePeriod } from '@/lib/period'
 import { cn } from '@/lib/utils'
 import { ConsumptionDetailCard } from './ConsumptionDetailCard'
 
 export function ConsumptionPage() {
   const { t } = useTranslation()
   const lang = useLang()
-  const { preset, period, setPreset } = usePeriod()
+  const { preset, period: presetPeriod, setPreset } = usePeriod()
   const [params, setParams] = useSearchParams()
+  const fixedPeriod = investigationPeriod(params)
+  const period = fixedPeriod ?? presetPeriod
   const selected = params.get('ingredient') ? Number(params.get('ingredient')) : null
   const [issuesOnly, setIssuesOnly] = useState(true)
   const data = useConsumption(period)
@@ -37,9 +40,28 @@ export function ConsumptionPage() {
       return next
     })
 
+  const changePreset = (days: PeriodPreset) => {
+    if (!fixedPeriod) {
+      setPreset(days)
+      return
+    }
+    setParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete('from')
+      next.delete('to')
+      next.set('days', String(days))
+      return next
+    }, { replace: true })
+  }
+
   return (
     <>
-      <PageHeader title={t('nav.consumption')} description={t('consumption.description')} actions={<PeriodPicker value={preset} onChange={setPreset} />} />
+      <PageHeader title={t('nav.consumption')} description={t('consumption.description')} actions={
+        <div>
+          <PeriodPicker value={preset} onChange={changePreset} />
+          {fixedPeriod && <p className="mt-1 text-sm text-muted">{formatDate(period.from, lang)} – {formatDate(period.to, lang)}</p>}
+        </div>
+      } />
 
       <div className="flex flex-col gap-6">
         <section className="grid gap-4 md:grid-cols-3">
