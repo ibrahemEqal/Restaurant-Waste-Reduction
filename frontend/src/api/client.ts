@@ -1,5 +1,5 @@
 import { currentLang } from '@/i18n'
-import { getSession } from './session'
+import { getCustomerToken, getSession } from './session'
 import type { ApiError, ApiErrorCode, LocalizedText } from './types'
 
 export type ApiMode = 'mock' | 'live'
@@ -38,10 +38,12 @@ type RequestOptions = {
   query?: Query
   body?: unknown
   signal?: AbortSignal
+  /** Send the loyalty customer's token (customer app), not staff auth. */
+  customer?: boolean
 }
 
 /** Paths that are not about one branch's data, so they never get `branch_id`. */
-const BRANCHLESS = /^\/(health|settings|demo|auth|me|users|branches|analytics\/branches|knowledge|rescue\/partners|suppliers$|menu-categories|menu-items|ingredients(\/\d+)?$)/
+const BRANCHLESS = /^\/(health|loyalty\/(me|join|login|rules|rewards)|settings|demo|auth|me|users|branches|analytics\/branches|knowledge|rescue\/partners|suppliers$|menu-categories|menu-items|ingredients(\/\d+)?$)/
 
 function buildUrl(path: string, query?: Query): string {
   const url = new URL(`${API_BASE}${path}`, window.location.origin)
@@ -67,7 +69,8 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
       headers: {
         Accept: 'application/json',
         'Accept-Language': currentLang(),
-        ...(getSession().token ? { Authorization: `Bearer ${getSession().token}` } : {}),
+        ...(getSession().token && !opts.customer ? { Authorization: `Bearer ${getSession().token}` } : {}),
+        ...(opts.customer && getCustomerToken() ? { 'X-Customer-Token': getCustomerToken() as string } : {}),
         ...(opts.body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
       },
       body: opts.body === undefined ? undefined : isForm ? (opts.body as FormData) : JSON.stringify(opts.body),

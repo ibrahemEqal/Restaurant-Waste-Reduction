@@ -28,6 +28,8 @@ import {
   Users,
   Recycle,
   MessageSquareHeart,
+  Award,
+  CreditCard,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -73,6 +75,7 @@ export const managerNav: NavGroup[] = [
       { path: '/simulator', labelKey: 'nav.simulator', icon: SlidersHorizontal, task: 'FE-2.5' },
       { path: '/advisor', labelKey: 'nav.advisor', icon: Bot, task: 'FE-3.1' },
       { path: '/feedback', labelKey: 'nav.feedback', icon: MessageSquareHeart, task: 'FE-9.1' },
+      { path: '/loyalty', labelKey: 'nav.loyalty', icon: Award, task: 'FE-10.3' },
       { path: '/benchmarks', labelKey: 'nav.benchmarks', icon: Target, task: 'FE-6.6' },
       { path: '/portions', labelKey: 'nav.portions', icon: Camera, task: 'FE-7.3' },
     ],
@@ -99,6 +102,7 @@ export const kitchenNav: NavItem[] = [
   { path: '/kitchen', labelKey: 'nav.kitchen', icon: ChefHat, task: 'FE-3.2' },
   { path: '/kitchen/scale', labelKey: 'nav.scale', icon: Scale, task: 'FE-3.3' },
   { path: '/kitchen/expiring', labelKey: 'nav.expiring', icon: Clock, task: 'FE-1.2' },
+  { path: '/loyalty/cashier', labelKey: 'nav.loyaltyCashier', icon: CreditCard, task: 'FE-10.2' },
   { path: '/portions', labelKey: 'nav.portionsShort', icon: Camera, task: 'FE-7.3' },
   { path: '/settings', labelKey: 'nav.settings', icon: Settings, task: 'FE-3.5' },
 ]
