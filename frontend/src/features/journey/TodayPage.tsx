@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { canInvestigate, investigationLink, readCases, useInvestigationContext } from '@/features/investigation/cases'
 import { useLang } from '@/i18n'
 import { formatDate, formatQty, localized } from '@/lib/format'
 import { usePresetPeriod } from '@/lib/period'
@@ -18,6 +19,7 @@ export function TodayPage() {
   const { t } = useTranslation()
   const lang = useLang()
   const period = usePresetPeriod(7)
+  const { scope } = useInvestigationContext()
   const { from, to } = period
   const overview = useOverview(period)
   const consumption = useConsumption(period)
@@ -29,7 +31,10 @@ export function TodayPage() {
     .sort((a, b) => a.batch.days_to_expiry - b.batch.days_to_expiry || b.value - a.value)
   const urgent = batches.find(({ batch }) => batch.days_to_expiry <= 1)
   const measured = (usage?.rows ?? []).filter((row) => row.data_quality === 'measured')
-  const variance = measured.filter((row) => row.status !== 'ok' && row.unexplained_qty > 0)
+  const reviewed = new Set(readCases(scope).filter((item) =>
+    item.completed && item.period.from === from && item.period.to === to,
+  ).map((item) => item.ingredient.id))
+  const variance = measured.filter((row) => row.status !== 'ok' && canInvestigate(row) && !reviewed.has(row.ingredient.id))
     .sort((a, b) => b.unexplained_cost - a.unexplained_cost)[0]
   const priorityPending = !urgent && (expiring.isPending || consumption.isPending || consumption.isPlaceholderData ||
     (!variance && overview.isPending))
@@ -48,7 +53,7 @@ export function TodayPage() {
   } : variance ? {
     title: t('journey.today.varianceTitle', { ingredient: localized(variance.ingredient.name, lang) }),
     body: t('journey.today.varianceBody', { qty: formatQty(variance.unexplained_qty, variance.ingredient.unit, lang) }),
-    action: t('journey.today.reviewUsage'), path: `/consumption?days=7&ingredient=${variance.ingredient.id}`,
+    action: t('investigation.open'), path: investigationLink(variance.ingredient.id, period),
   } : usage && !measured.length ? {
     title: t('journey.today.countTitle'), body: t('journey.today.countBody'),
     action: t('journey.today.recordCount'), path: '/entry?tab=count',

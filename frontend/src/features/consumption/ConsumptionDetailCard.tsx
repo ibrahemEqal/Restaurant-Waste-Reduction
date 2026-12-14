@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useConsumptionDetail } from '@/api/hooks/analytics'
@@ -8,6 +9,7 @@ import { ChartCard } from '@/components/common/ChartCard'
 import { Money, Qty } from '@/components/common/Money'
 import { VarianceBadge } from '@/components/common/VarianceBadge'
 import { Button } from '@/components/ui/button'
+import { canInvestigate, investigationLink } from '@/features/investigation/cases'
 import { useLang } from '@/i18n'
 import { formatDate, formatPct, formatQty, localized } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -43,6 +45,11 @@ export function ConsumptionDetailCard({ ingredientId, period, onClose }: { ingre
       {d && (
         <div className="flex flex-col gap-6">
           <Summary detail={d} />
+          {canInvestigate(d.summary) && (
+            <Link to={investigationLink(ingredientId, d.period)} className="inline-flex min-h-11 items-center self-start rounded-lg bg-brand-800 px-4 text-sm font-semibold text-cream-50 hover:bg-brand-700">
+              {t('investigation.open')}
+            </Link>
+          )}
           <div className="grid gap-6 xl:grid-cols-3">
             <div className="xl:col-span-2">
               <h3 className="mb-2 text-sm font-semibold text-ink">{t('consumption.dailyTitle')}</h3>

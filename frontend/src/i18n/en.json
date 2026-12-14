@@ -4,6 +4,52 @@
     "tagline": "Know your waste. Control your cost. Maximize your profit.",
     "restaurant": "Juthoor"
   },
+  "investigation": {
+    "title": "Investigate stock difference",
+    "open": "Start investigation",
+    "history": "Stock investigations",
+    "evidence": "View stock and usage",
+    "invalid": "Open a measured stock difference from Consumption to start a review.",
+    "noEvidence": "This period no longer has a measured, positive unexplained difference for this ingredient.",
+    "noCases": "No investigations saved for this branch selection. Open a measured stock difference to start.",
+    "local": "Investigation notes are saved in this browser.",
+    "unexplained": "unexplained",
+    "value": "Estimated value of the difference",
+    "hypothesis": "The difference comes from stock counts, sales, recipes, and waste entries. The checks below help you find a possible cause.",
+    "checklist": "What did you check?",
+    "next": "Check next",
+    "check": {
+      "count": "Recount stock",
+      "recipe": "Check the recipe quantity",
+      "portion": "Check portion size",
+      "waste": "Check for unlogged waste"
+    },
+    "hint": {
+      "count": "Recount what remains. Compare it with the recorded count and check the unit.",
+      "recipe": "Check how much the recipe calls for and whether the quantities in WASTE are up to date.",
+      "portion": "Measure a typical serving and compare it with the recipe.",
+      "waste": "Ask the kitchen team what was discarded and compare it with the waste log."
+    },
+    "result": "Record what you found",
+    "finding": "Finding",
+    "choose": "Choose a finding",
+    "outcome": {
+      "count": "Stock count discrepancy",
+      "recipe": "Recipe quantity discrepancy",
+      "portion": "Portion size discrepancy",
+      "waste": "Waste missing from the log",
+      "other": "Another cause",
+      "unknown": "Cause still unknown"
+    },
+    "note": "Notes and next steps (optional)",
+    "finish": "Complete review",
+    "save": "Save progress",
+    "saved": "Progress saved in this browser.",
+    "saveError": "Could not save in this browser. Your entries are still open here.",
+    "required": "Mark at least one check and choose a finding to complete the review.",
+    "complete": "Review completed",
+    "inProgress": "Review in progress"
+  },
   "journey": {
     "nav": {
       "today": "Today",
@@ -35,6 +81,7 @@
       "settings": "Restaurant settings"
     },
     "tool": {
+      "investigate": "Revisit stock differences you checked and see what you recorded.",
       "consumption": "Compare stock used with what sales and recipes account for.",
       "waste": "See what was thrown away and record new waste.",
       "overview": "Review waste costs, trends, and financial indicators.",
@@ -76,7 +123,6 @@
       "reviewExpiry": "Review expiring stock",
       "varianceTitle": "Check the stock difference for {{ingredient}}",
       "varianceBody": "{{qty}} of usage are unexplained in this period. Start by checking the stock count.",
-      "reviewUsage": "Review stock and usage",
       "countTitle": "Record a stock count",
       "countBody": "Comparing counts over time shows how much stock was actually used.",
       "recordCount": "Enter a stock count",

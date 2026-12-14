@@ -48,6 +48,7 @@ export type NavItem = {
 }
 
 const managerTools: NavItem[] = [
+  { path: '/investigate', labelKey: 'investigation.history', icon: ListChecks, task: 'UX-2' },
   { path: '/overview', labelKey: 'nav.dashboard', icon: LayoutDashboard, task: 'FE-1.1' },
   { path: '/alerts', labelKey: 'nav.alerts', icon: Bell, task: 'FE-5.5' },
   { path: '/insights', labelKey: 'nav.insights', icon: Lightbulb, task: 'FE-2.2' },
@@ -99,7 +100,7 @@ export const workflow = [
   {
     path: '/understand', key: 'understand', icon: Search,
     groups: [
-      { key: 'evidence', paths: ['/consumption', '/waste', '/overview'] },
+      { key: 'evidence', paths: ['/consumption', '/investigate', '/waste', '/overview'] },
       { key: 'patterns', paths: ['/insights', '/forecast', '/feedback'] },
     ],
   },
