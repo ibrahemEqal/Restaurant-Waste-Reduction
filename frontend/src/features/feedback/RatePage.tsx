@@ -53,7 +53,7 @@ export function RatePage() {
   )
 }
 
-function RateForm({ source, preset, onDone }: { source: 'qr' | 'app'; preset: string; onDone: () => void }) {
+export function RateForm({ source, preset, onDone }: { source: 'qr' | 'app'; preset: string; onDone: () => void }) {
   const { t } = useTranslation()
   const lang = useLang()
   const menu = useMenuItems({ is_active: true })

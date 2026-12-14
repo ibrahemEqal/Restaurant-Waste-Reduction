@@ -397,3 +397,100 @@ export type FeedbackInsight = {
   linked_waste: { cost: number; entries: number } | null
 }
 export type FeedbackInsights = { period: Period; generated_at: string; model: string; insights: FeedbackInsight[] }
+
+// ---------- Loyalty card (FE-10, F32) ----------
+export type LoyaltyTier = 'bronze' | 'silver' | 'gold'
+
+export type LoyaltyMember = {
+  id: number
+  name: string
+  /** Only the last digits; staff never needs the full number on screen. */
+  phone_masked: string
+  /** Printed on the card; the cashier types it (or scans it later). */
+  card_code: string
+  tier: LoyaltyTier
+  /** Current balance. */
+  points: number
+  /** Points earned in the last 12 months: decides the tier. */
+  points_12m: number
+  visits: number
+  total_spent: number
+  joined_at: string
+  last_visit_at: string | null
+}
+
+export type LoyaltyReason = 'purchase' | 'special' | 'feedback' | 'signup' | 'reward' | 'expiry'
+export type LoyaltyTransaction = {
+  id: number
+  member_id: number
+  /** Positive when earned, negative when spent or expired. */
+  points: number
+  reason: LoyaltyReason
+  /** Bill amount for purchases. */
+  amount: number | null
+  reward: { id: number; name: LocalizedText } | null
+  created_at: string
+}
+
+export type LoyaltyReward = {
+  id: number
+  name: LocalizedText
+  points_cost: number
+  /** Approximate cost to the restaurant, for the liability estimate. */
+  cost_ils: number
+  min_tier: LoyaltyTier
+  is_active: boolean
+}
+export type LoyaltyRewardCreate = { name: LocalizedText; points_cost: number; cost_ils: number; min_tier: LoyaltyTier }
+export type LoyaltyRewardPatch = Partial<LoyaltyRewardCreate> & { is_active?: boolean }
+
+export type LoyaltyTierRule = { tier: LoyaltyTier; min_points_12m: number; perk: LocalizedText }
+export type LoyaltyRules = {
+  points_per_ils: number
+  /** Points multiplier on today's specials (F30): moves stock at risk. */
+  special_multiplier: number
+  feedback_points: number
+  signup_points: number
+  expiry_months: number
+  /** ₪ value of one point, to show the liability. */
+  point_value_ils: number
+  tiers: LoyaltyTierRule[]
+}
+
+// Customer app
+export type LoyaltyJoin = { name: string; phone: string; consent: boolean }
+export type LoyaltySession = { token: string; member: LoyaltyMember }
+export type CustomerCard = {
+  member: LoyaltyMember
+  next_tier: { tier: LoyaltyTier; points_needed: number } | null
+  rules: Pick<LoyaltyRules, 'special_multiplier' | 'feedback_points' | 'points_per_ils' | 'expiry_months'>
+  rewards: (LoyaltyReward & { can_redeem: boolean })[]
+  history: LoyaltyTransaction[]
+}
+
+// Cashier
+export type LoyaltyEarn = { member_id: number; kind: 'earn'; amount: number; special_amount?: number }
+export type LoyaltyRedeem = { member_id: number; kind: 'redeem'; reward_id: number }
+export type LoyaltyTxResult = { member: LoyaltyMember; transactions: LoyaltyTransaction[] }
+export type LoyaltyMemberDetail = { member: LoyaltyMember; transactions: LoyaltyTransaction[] }
+
+export type LoyaltyAnalytics = {
+  period: Period
+  members_total: number
+  new_members: number
+  active_members: number
+  /** Active members with 2+ visits in the period ÷ active members. */
+  repeat_rate: number
+  member_sales: number
+  /** Member sales ÷ all sales in the period. */
+  member_sales_share: number
+  points_issued: number
+  points_redeemed: number
+  bonus_specials: number
+  bonus_feedback: number
+  liability_points: number
+  liability_ils: number
+  by_tier: { tier: LoyaltyTier; members: number }[]
+  top_rewards: { reward: { id: number; name: LocalizedText }; count: number }[]
+  weekly: { week_start: string; visits: number; points_issued: number; points_redeemed: number }[]
+}

@@ -39,6 +39,21 @@ import { knowledgeDoc, knowledgeList } from './knowledge'
 import { branchComparison, branches, createUser, listUsers, login, patchUser, userFromAuth } from './organization'
 import { estimatePortion } from './portions'
 import { createFeedback, feedbackAnalytics, feedbackInsights, listFeedback } from './feedback'
+import {
+  awardFeedback,
+  createReward,
+  createTransaction,
+  customerCard,
+  getRules,
+  joinLoyalty,
+  listMembers,
+  listRewards,
+  loginLoyalty,
+  loyaltyAnalytics,
+  memberDetail,
+  patchReward,
+  putRules,
+} from './loyalty'
 import { atRiskStock, createSpecial, dishIdeas, listSpecials, patchSpecial } from './atRisk'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
@@ -368,8 +383,60 @@ export const handlers = [
 
   http.post(route('/feedback'), async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
-    return respond(() => createFeedback(body), 201, 300)
+    const customer = request.headers.get('X-Customer-Token')
+    return respond(
+      () => {
+        const fb = createFeedback(body)
+        // A signed-in loyalty customer earns points for rating (once a day).
+        awardFeedback(customer)
+        return fb
+      },
+      201,
+      300,
+    )
   }),
+
+  http.post(route('/loyalty/join'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => joinLoyalty(body), 201, 400)
+  }),
+
+  http.post(route('/loyalty/login'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => loginLoyalty(body), 200, 400)
+  }),
+
+  http.get(route('/loyalty/me'), ({ request }) => respond(() => customerCard(request.headers.get('X-Customer-Token')), 200, 200)),
+
+  http.get(route('/loyalty/members'), ({ request }) => respond(() => listMembers(query(request)), 200, 200)),
+
+  http.get(route('/loyalty/members/:id'), ({ params }) => respond(() => memberDetail(Number(params.id)), 200, 200)),
+
+  http.post(route('/loyalty/transactions'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createTransaction(body), 201, 300)
+  }),
+
+  http.get(route('/loyalty/rules'), () => respond(() => getRules(), 200, 150)),
+
+  http.put(route('/loyalty/rules'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => putRules(body), 200, 250)
+  }),
+
+  http.get(route('/loyalty/rewards'), () => respond(() => listRewards(), 200, 150)),
+
+  http.post(route('/loyalty/rewards'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createReward(body), 201, 250)
+  }),
+
+  http.patch(route('/loyalty/rewards/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => patchReward(Number(params.id), body), 200, 250)
+  }),
+
+  http.get(route('/analytics/loyalty'), ({ request }) => respond(() => loyaltyAnalytics(periodFrom(query(request))), 200, 300)),
 
   http.get(route('/analytics/feedback'), ({ request }) => respond(() => feedbackAnalytics(periodFrom(query(request))), 200, 300)),
 

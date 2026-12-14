@@ -30,12 +30,16 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/branches': () => import('@/features/branches/BranchesPage').then((m) => ({ Component: m.BranchesPage })),
   '/users': () => import('@/features/users/UsersPage').then((m) => ({ Component: m.UsersPage })),
   '/feedback': () => import('@/features/feedback/FeedbackPage').then((m) => ({ Component: m.FeedbackPage })),
+  '/loyalty': () => import('@/features/loyalty/LoyaltyPage').then((m) => ({ Component: m.LoyaltyPage })),
+  '/loyalty/cashier': () => import('@/features/loyalty/CashierPage').then((m) => ({ Component: m.CashierPage })),
   '/use-it-up': () => import('@/features/useItUp/UseItUpPage').then((m) => ({ Component: m.UseItUpPage })),
   '/portions': () => import('@/features/portions/PortionsPage').then((m) => ({ Component: m.PortionsPage })),
 }
 
 // Pages reached from another page rather than the navigation.
 const extraRoutes: RouteObject[] = [
+  { path: 'loyalty/members', lazy: () => import('@/features/loyalty/MembersPage').then((m) => ({ Component: m.MembersPage })) },
+  { path: 'loyalty/rewards', lazy: () => import('@/features/loyalty/RewardsPage').then((m) => ({ Component: m.RewardsPage })) },
   { path: 'settings/import', lazy: () => import('@/features/settings/ImportPage').then((m) => ({ Component: m.ImportPage })) },
 ]
 
@@ -51,6 +55,8 @@ export const router = createBrowserRouter([
   // Full-screen pages outside the app shell.
   { path: '/login', lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })) },
   { path: '/rate', lazy: () => import('@/features/feedback/RatePage').then((m) => ({ Component: m.RatePage })) },
+  // The customer's loyalty app (F32): no staff shell, no staff sign-in.
+  { path: '/c', lazy: () => import('@/features/customer/CustomerApp').then((m) => ({ Component: m.CustomerApp })) },
   { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',

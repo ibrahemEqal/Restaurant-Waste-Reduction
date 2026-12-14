@@ -37,7 +37,11 @@ export function useFeedbackList(filters: Omit<FeedbackFilters, 'limit' | 'offset
 export function useCreateFeedback() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: FeedbackCreate) => api<Feedback>('/feedback', { method: 'POST', body }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['feedback'] }),
+    // `customer: true` sends the loyalty customer's token, so a member earns points for rating.
+    mutationFn: (body: FeedbackCreate) => api<Feedback>('/feedback', { method: 'POST', body, customer: true }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['feedback'] })
+      void client.invalidateQueries({ queryKey: ['loyalty'] })
+    },
   })
 }
