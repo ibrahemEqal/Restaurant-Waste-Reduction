@@ -53,7 +53,7 @@ const extraRoutes: RouteObject[] = [
 const pageRoutes: RouteObject[] = allNavItems
   .filter((item, i, all) => item.path !== '/' && all.findIndex((x) => x.path === item.path) === i)
   .map((item) => {
-    if (!availableRoute(item.path)) return { path: item.path.slice(1), element: <Navigate to="/" replace /> }
+    if (!availableRoute(item.path)) return { path: item.path.slice(1), element: <Navigate to="/today" replace /> }
     const lazy = pages[item.path]
     return lazy ? { path: item.path.slice(1), lazy } : { path: item.path.slice(1), element: <PlaceholderPage item={item} /> }
   })
@@ -65,17 +65,18 @@ export const router = createBrowserRouter([
     { path: '/rate', lazy: () => import('@/features/feedback/RatePage').then((m) => ({ Component: m.RatePage })) },
     { path: '/c', lazy: () => import('@/features/customer/CustomerApp').then((m) => ({ Component: m.CustomerApp })) },
   ] satisfies RouteObject[]).filter((route) => availableRoute(route.path)),
-  { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
+  { path: '/welcome', element: <Navigate to="/" replace /> },
+  { path: '/', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',
     Component: AppShell,
     children: [
-      { index: true, lazy: () => import('@/features/journey/TodayPage').then((m) => ({ Component: m.TodayPage })) },
-      ...workflow.filter((section) => section.path !== '/').map((section) => ({ path: section.path.slice(1), lazy: loadWorkflow })),
+      { path: 'today', lazy: () => import('@/features/journey/TodayPage').then((m) => ({ Component: m.TodayPage })) },
+      ...workflow.filter((section) => section.path !== '/today').map((section) => ({ path: section.path.slice(1), lazy: loadWorkflow })),
       ...pageRoutes,
       { path: 'investigate/:ingredient', lazy: loadInvestigation },
       ...extraRoutes.filter((route) => availableRoute('/' + route.path)),
-      { path: '*', element: <Navigate to="/" replace /> },
+      { path: '*', element: <Navigate to="/today" replace /> },
     ],
   },
 ])

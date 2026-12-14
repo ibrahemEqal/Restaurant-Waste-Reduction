@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarClock, ChevronLeft } from 'lucide-react'
+import { ArrowLeft, CalendarClock, ChevronLeft, ClipboardCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useConsumption, useOverview } from '@/api/hooks/analytics'
@@ -73,33 +73,12 @@ export function TodayPage() {
       <PageHeader title={t('journey.nav.today')} />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-6">
         <div className="grid gap-4 lg:gap-6">
-          <section aria-labelledby="today-waste" className="rounded-[var(--radius-hero)] bg-brand-800 p-5 text-cream-50 sm:p-7">
-            <h2 id="today-waste" className="text-base font-semibold">{t('journey.today.wasteCost')}</h2>
-            <p className="mt-1 text-sm text-cream-300">{periodLabel}</p>
-            {overview.isError ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2" role="alert">
-                <p>{t('journey.today.wasteError')}</p>
-                <Button variant="onBrand" className="min-h-11 underline focus-visible:outline-cream-500" onClick={() => void overview.refetch()}>{t('common.retry')}</Button>
-              </div>
-            ) : !waste ? (
-              <Skeleton className="mt-3 h-11 w-44 bg-brand-700" role="status" aria-label={t('common.loading')} />
-            ) : hasWaste && wasteCost !== undefined ? (
-              <div className="mt-2 text-[clamp(2rem,7vw,3.65rem)] font-bold leading-tight" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-                <Money value={wasteCost} />
-              </div>
-            ) : (
-              <p className="mt-3 text-lg font-semibold">{t('journey.today.noWaste')}</p>
-            )}
-            <p className="mt-2 text-sm text-cream-300">{t('journey.today.recordedOnly')}</p>
-            <Link to="/overview?days=7" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-cream-50 underline underline-offset-4 focus-visible:outline-cream-500">
-              {t('journey.today.viewBreakdown')}
-              <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
-            </Link>
-          </section>
-
-          <Card className="p-5 sm:p-7">
+          <Card className="border-brand-100 bg-brand-50 p-5 sm:p-7">
             <section aria-labelledby="today-priority">
-              <h2 id="today-priority" className="text-sm font-semibold text-brand-700">{t('journey.today.nextAction')}</h2>
+              <div className="flex items-center gap-2 text-brand-800">
+                <ClipboardCheck className="size-5" aria-hidden />
+                <h2 id="today-priority" className="text-sm font-semibold">{t('journey.today.nextAction')}</h2>
+              </div>
               {priorityPending ? (
                 <Skeleton className="mt-3 h-22 w-full" role="status" aria-label={t('common.loading')} />
               ) : (
@@ -120,6 +99,30 @@ export function TodayPage() {
           </Card>
         </div>
 
+        <div className="grid gap-4 lg:gap-6">
+          <section aria-labelledby="today-waste" className="rounded-[var(--radius-hero)] border border-line bg-surface p-5 text-ink sm:p-7">
+            <h2 id="today-waste" className="text-base font-semibold">{t('journey.today.wasteCost')}</h2>
+            <p className="mt-1 text-sm text-muted">{periodLabel}</p>
+            {overview.isError ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2" role="alert">
+                <p>{t('journey.today.wasteError')}</p>
+                <Button variant="ghost" className="min-h-11 underline focus-visible:outline-cream-500" onClick={() => void overview.refetch()}>{t('common.retry')}</Button>
+              </div>
+            ) : !waste ? (
+              <Skeleton className="mt-3 h-11 w-44" role="status" aria-label={t('common.loading')} />
+            ) : hasWaste && wasteCost !== undefined ? (
+              <div className="mt-2 text-[clamp(2rem,7vw,3.65rem)] font-bold leading-tight" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+                <Money value={wasteCost} />
+              </div>
+            ) : (
+              <p className="mt-3 text-lg font-semibold">{t('journey.today.noWaste')}</p>
+            )}
+            <p className="mt-2 text-sm text-muted">{t('journey.today.recordedOnly')}</p>
+            <Link to="/overview?days=7" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-800 underline underline-offset-4 focus-visible:outline-cream-500">
+              {t('journey.today.viewBreakdown')}
+              <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
+            </Link>
+          </section>
         <Card className="p-5 sm:p-6">
           <section aria-labelledby="today-expiry">
             <div className="flex items-center gap-3">
@@ -154,6 +157,7 @@ export function TodayPage() {
             </Link>
           </section>
         </Card>
+        </div>
       </div>
     </>
   )

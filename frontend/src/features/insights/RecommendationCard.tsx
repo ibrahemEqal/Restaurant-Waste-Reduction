@@ -24,14 +24,9 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
 
   return (
     <Card id={`rec-${rec.id}`} className={cn('flex scroll-mt-24 flex-col gap-3 p-5 target:ring-2 target:ring-brand-600', rec.status === 'rejected' && 'opacity-70')}>
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={STATUS_TONE[rec.status]}>{t(`recStatus.${rec.status}`)}</Badge>
-        <Badge tone="neutral">{t(`recType.${rec.type}`)}</Badge>
-        <span className="tabular ms-auto text-xs text-muted">{t('insights.confidence', { value: formatPct(rec.confidence, lang) })}</span>
-      </div>
-
+      {rec.status !== 'pending' && <Badge tone={STATUS_TONE[rec.status]} className="self-start">{t(`recStatus.${rec.status}`)}</Badge>}
       <div>
-        <h3 className="font-semibold text-ink">{localized(rec.title, lang)}</h3>
+        <h3 className="text-xl font-bold leading-snug text-brand-950">{localized(rec.title, lang)}</h3>
         <p className="mt-1 text-sm text-muted">{localized(rec.body, lang)}</p>
       </div>
 
@@ -65,36 +60,43 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
       <div className="flex flex-wrap gap-2">
         {rec.status === 'pending' && (
           <>
-            <Button size="sm" disabled={busy} onClick={() => set('accepted')}>
+            <Button className="min-h-11" disabled={busy} onClick={() => set('accepted')}>
               {t('insights.accept')}
             </Button>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => set('rejected')}>
+            <Button className="min-h-11" variant="secondary" disabled={busy} onClick={() => set('rejected')}>
               {t('insights.reject')}
             </Button>
           </>
         )}
         {rec.status === 'accepted' && (
           <>
-            <Button size="sm" disabled={busy} onClick={() => set('applied')}>
+            <Button className="min-h-11" disabled={busy} onClick={() => set('applied')}>
               {t('insights.apply')}
             </Button>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => set('rejected')}>
+            <Button className="min-h-11" variant="secondary" disabled={busy} onClick={() => set('rejected')}>
               {t('insights.reject')}
             </Button>
           </>
         )}
         {rec.status === 'rejected' && (
-          <Button size="sm" variant="secondary" disabled={busy} onClick={() => set('accepted')}>
+          <Button className="min-h-11" variant="secondary" disabled={busy} onClick={() => set('accepted')}>
             {t('insights.accept')}
           </Button>
         )}
         {rec.status === 'applied' && !rec.result && (
-          <Button size="sm" disabled={busy} onClick={() => measure.mutate(rec.id)}>
+          <Button className="min-h-11" disabled={busy} onClick={() => measure.mutate(rec.id)}>
             <Gauge className="size-4" aria-hidden />
             {measure.isPending ? t('insights.measuring') : t('insights.measure')}
           </Button>
         )}
       </div>
+      <details className="border-t border-line pt-2">
+        <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-brand-800">{t('focused.recommendationDetails')}</summary>
+        <div className="flex flex-wrap items-center gap-2 pb-2">
+          <Badge tone="neutral">{t(`recType.${rec.type}`)}</Badge>
+          <span className="tabular text-sm text-muted">{t('insights.confidence', { value: formatPct(rec.confidence, lang) })}</span>
+        </div>
+      </details>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error instanceof ApiClientError ? error.userMessage(lang) : t('common.error')}
