@@ -1,6 +1,6 @@
 # API Contract — WASTE
 
-**Version: 1.1.0** · Updated 7 Dec 2026 (real Juthoor menu, import endpoints) · Owner of changes: see root `CLAUDE.md` Rule 2.
+**Version: 1.2.0** · Updated 8 Dec 2026 (additive shift breakdown) · Owner of changes: see root `CLAUDE.md` Rule 2.
 
 - Base URL: `{API_BASE}/api/v1` (local: `http://localhost:8000/api/v1`)
 - JSON only, `snake_case` keys, UTF-8.
@@ -317,13 +317,13 @@ type Overview = {
 };
 ```
 
-### `GET /analytics/waste-breakdown?from&to&by=ingredient|reason|stage|weekday|hour|menu_item`
+### `GET /analytics/waste-breakdown?from&to&by=ingredient|reason|stage|weekday|hour|menu_item|shift`
 ```ts
 type BreakdownRow = { key: string; label: LocalizedText; qty: number | null; cost: number; share: number; count: number };
 // response
 { period: Period; by: string; rows: BreakdownRow[]; total_cost: number }
 ```
-`qty` is null when `by` mixes units (reason, stage, weekday, hour). `menu_item` attributes ingredient waste to menu items by recipe share (approximation).
+`qty` is null when `by` mixes units (reason, stage, weekday, hour, menu_item, shift). `menu_item` attributes ingredient waste by sales-weighted recipe usage in the period (approximation); losses with no matching sales are `unassigned`. `shift` uses restaurant-local hours: `morning` 00–11, `lunch` 12–17, `evening` 18–23.
 
 ### `GET /analytics/waste-trend?from&to&interval=day|week`
 ```ts
@@ -593,4 +593,5 @@ Imported rows get `data_source = "import"`. After an import, FE should call `POS
 | Version | Date | Lane | Change |
 |---|---|---|---|
 | 1.0.0 | 2026-12-07 | both | Initial contract |
+| 1.2.0 | 2026-12-08 | BE | Add `by=shift` waste breakdown to match the FE proposal; clarify mixed-unit quantity nulls and attribution. |
 | 1.1.0 | 2026-12-07 | both | Real Juthoor menu: `MenuCategory` now has the restaurant's 18 sections; `IngredientCategory` adds `hookah`; `WasteSource` adds `import`; `GET /menu-categories`; `settings.data_sources`; `POST /data/clear-seed`; §13 import. Examples switched from chicken to the menu's real ingredients. |
