@@ -3,7 +3,7 @@
  * that are not in docs/API_CONTRACT.md yet. FE mocks them; when BE adds them to
  * the contract, move each type into types.ts and match the contract's shape.
  */
-import type { AdvisorSource, BreakdownBy, IngredientCategory, IngredientRef, Kpi, KpiKey, LocalizedText, MenuItemRef, Period, Severity } from './types'
+import type { AdvisorSource, BreakdownBy, IngredientCategory, IngredientRef, Kpi, KpiKey, LocalizedText, MenuCategory, MenuItemRef, Period, Severity } from './types'
 
 // ---------- Alerts (FE-5.5) ----------
 export type AlertType = 'expiring' | 'low_stock' | 'out_of_stock' | 'anomaly' | 'forecast_shortfall'
@@ -272,3 +272,72 @@ export type PortionEstimate = {
   model: string
   experimental: true
 }
+
+// ---------- Use it up (FE-8, F30) ----------
+export type UseItUpDish = {
+  menu_item: MenuItemRef
+  category: MenuCategory
+  price: number
+  /** Ingredient qty in one plate (base unit). */
+  qty_per_portion: number
+  /** Plates to sell beyond the forecast to use the whole at-risk qty. */
+  extra_portions: number
+  /** Average plates sold per day (last 4 weeks). */
+  usual_per_day: number
+  at_risk_value_per_plate: number
+  margin_per_plate: number
+  food_cost_pct: number
+  /** Today's active special for this dish, if any. */
+  special_id: number | null
+}
+
+export type UseItUpItem = {
+  ingredient: IngredientRef
+  batch_id: number
+  expires_at: string
+  days_to_expiry: number
+  /** Qty left in this batch. */
+  batch_qty: number
+  /** Qty the forecast will not use before expiry. */
+  at_risk_qty: number
+  at_risk_value: number
+  dishes: UseItUpDish[]
+}
+
+export type UseItUp = { days: number; generated_at: string; at_risk_value: number; items: UseItUpItem[] }
+
+export type SpecialStatus = 'active' | 'ended'
+/** Measured after the special ends, from its sales. */
+export type SpecialResult = { portions_sold: number; qty_used: number; value_saved: number }
+export type Special = {
+  id: number
+  date: string
+  menu_item: MenuItemRef
+  /** The at-risk ingredient it is meant to use. */
+  ingredient: IngredientRef | null
+  price: number
+  /** 0–1. */
+  discount_pct: number
+  special_price: number
+  target_portions: number
+  status: SpecialStatus
+  created_at: string
+  result: SpecialResult | null
+}
+export type SpecialCreate = { menu_item_id: number; ingredient_id?: number | null; discount_pct: number; target_portions: number }
+export type SpecialPatch = { status: 'ended' }
+
+export type DishIdeaLine = { ingredient: IngredientRef; qty: number; cost: number; at_risk: boolean }
+/** LLM proposes the dish; cost and price come from SQL over the recipe. */
+export type DishIdea = {
+  name: LocalizedText
+  description: LocalizedText
+  category: MenuCategory
+  recipe: DishIdeaLine[]
+  cost_per_plate: number
+  suggested_price: number
+  food_cost_pct: number
+  ai_generated: true
+}
+export type DishIdeasRequest = { ingredient_ids?: number[] }
+export type DishIdeas = { generated_at: string; model: string; based_on: IngredientRef[]; ideas: DishIdea[] }

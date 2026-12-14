@@ -26,6 +26,7 @@ import {
   Building2,
   Camera,
   Users,
+  Recycle,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -58,6 +59,7 @@ export const managerNav: NavGroup[] = [
       { path: '/entry', labelKey: 'nav.entry', icon: ClipboardPlus, task: 'FE-5.3' },
       { path: '/waste', labelKey: 'nav.waste', icon: Trash2, task: 'FE-1.3' },
       { path: '/consumption', labelKey: 'nav.consumption', icon: Activity, task: 'FE-2.1' },
+      { path: '/use-it-up', labelKey: 'nav.useItUp', icon: Recycle, task: 'FE-8.1' },
       { path: '/purchasing', labelKey: 'nav.purchasing', icon: ShoppingCart, task: 'FE-2.4' },
       { path: '/suppliers', labelKey: 'nav.suppliers', icon: Truck, task: 'FE-6.1' },
       { path: '/budget', labelKey: 'nav.budget', icon: Wallet, task: 'FE-6.4' },

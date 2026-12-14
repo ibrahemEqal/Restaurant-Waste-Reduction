@@ -38,6 +38,7 @@ import { createRescueOffer, impact, patchRescueOffer, rescueOffers, rescuePartne
 import { knowledgeDoc, knowledgeList } from './knowledge'
 import { branchComparison, branches, createUser, listUsers, login, patchUser, userFromAuth } from './organization'
 import { estimatePortion } from './portions'
+import { atRiskStock, createSpecial, dishIdeas, listSpecials, patchSpecial } from './atRisk'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
 const route = (path: string) => `*/api/v1${path}`
@@ -340,6 +341,27 @@ export const handlers = [
   http.get(route('/analytics/suppliers'), ({ request }) => respond(() => supplierAnalytics(periodFrom(query(request))), 200, 400)),
 
   http.get(route('/analytics/impact'), ({ request }) => respond(() => impact(periodFrom(query(request))), 200, 350)),
+
+  http.get(route('/recommendations/use-it-up'), ({ request }) =>
+    respond(() => atRiskStock(Math.min(7, Math.max(1, Number(query(request).get('days') ?? 3) || 3))), 200, 300),
+  ),
+
+  http.post(route('/recommendations/use-it-up/ideas'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { ingredient_ids?: unknown }
+    return respond(() => dishIdeas(body), 200, 1400)
+  }),
+
+  http.get(route('/specials'), ({ request }) => respond(() => listSpecials(query(request).get('status')), 200, 150)),
+
+  http.post(route('/specials'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createSpecial(body), 201, 250)
+  }),
+
+  http.patch(route('/specials/:id'), async ({ request, params }) => {
+    const body = (await request.json().catch(() => ({}))) as { status?: unknown }
+    return respond(() => patchSpecial(Number(params.id), body), 200, 250)
+  }),
 
   http.get(route('/rescue/partners'), () => respond(() => rescuePartners(), 200, 150)),
 
