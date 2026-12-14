@@ -27,6 +27,7 @@ import {
   Camera,
   Users,
   Recycle,
+  MessageSquareHeart,
 } from 'lucide-react'
 
 export type NavItem = {
@@ -71,6 +72,7 @@ export const managerNav: NavGroup[] = [
       { path: '/forecast', labelKey: 'nav.forecast', icon: TrendingUp, task: 'FE-2.3' },
       { path: '/simulator', labelKey: 'nav.simulator', icon: SlidersHorizontal, task: 'FE-2.5' },
       { path: '/advisor', labelKey: 'nav.advisor', icon: Bot, task: 'FE-3.1' },
+      { path: '/feedback', labelKey: 'nav.feedback', icon: MessageSquareHeart, task: 'FE-9.1' },
       { path: '/benchmarks', labelKey: 'nav.benchmarks', icon: Target, task: 'FE-6.6' },
       { path: '/portions', labelKey: 'nav.portions', icon: Camera, task: 'FE-7.3' },
     ],

@@ -341,3 +341,59 @@ export type DishIdea = {
 }
 export type DishIdeasRequest = { ingredient_ids?: number[] }
 export type DishIdeas = { generated_at: string; model: string; based_on: IngredientRef[]; ideas: DishIdea[] }
+
+// ---------- Customer feedback AI (FE-9, F31) ----------
+export type FeedbackTopic = 'taste' | 'portion' | 'temperature' | 'price' | 'wait' | 'service' | 'cleanliness'
+export type Sentiment = 'positive' | 'neutral' | 'negative'
+export type FeedbackSource = 'app' | 'qr' | 'import'
+
+export type Feedback = {
+  id: number
+  menu_item: MenuItemRef
+  /** 1–5 stars. */
+  rating: number
+  comment: string | null
+  /** Set by the model from the comment (or from the rating when there is no comment). */
+  sentiment: Sentiment
+  topics: FeedbackTopic[]
+  source: FeedbackSource
+  created_at: string
+}
+export type FeedbackCreate = { menu_item_id: number; rating: number; comment?: string | null; source?: FeedbackSource }
+export type FeedbackFilters = { from: string; to: string; menu_item_id?: number; sentiment?: Sentiment; topic?: FeedbackTopic; limit?: number; offset?: number }
+
+export type FeedbackDish = {
+  menu_item: MenuItemRef
+  category: MenuCategory
+  avg_rating: number
+  /** null when the dish had no ratings in the previous period. */
+  previous_avg_rating: number | null
+  count: number
+  negative_pct: number
+  /** Most mentioned topics in negative comments, most first. */
+  top_complaints: FeedbackTopic[]
+}
+
+export type FeedbackAnalytics = {
+  period: Period
+  previous_period: Period
+  summary: { avg_rating: number | null; previous_avg_rating: number | null; count: number; previous_count: number; positive_pct: number; negative_pct: number }
+  distribution: { rating: number; count: number }[]
+  trend: { week_start: string; avg_rating: number | null; count: number }[]
+  topics: { topic: FeedbackTopic; count: number; negative_count: number }[]
+  dishes: FeedbackDish[]
+}
+
+export type FeedbackInsight = {
+  id: string
+  kind: 'fix' | 'keep' | 'watch'
+  priority: 'high' | 'medium' | 'low'
+  menu_item: MenuItemRef | null
+  topic: FeedbackTopic | null
+  title: LocalizedText
+  advice: LocalizedText
+  evidence: { comment_count: number; avg_rating: number | null; quotes: { id: number; text: string; rating: number }[] }
+  /** Service-stage returns of this dish's ingredients in the period (shared with other dishes that use them). */
+  linked_waste: { cost: number; entries: number } | null
+}
+export type FeedbackInsights = { period: Period; generated_at: string; model: string; insights: FeedbackInsight[] }

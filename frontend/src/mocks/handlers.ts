@@ -38,6 +38,7 @@ import { createRescueOffer, impact, patchRescueOffer, rescueOffers, rescuePartne
 import { knowledgeDoc, knowledgeList } from './knowledge'
 import { branchComparison, branches, createUser, listUsers, login, patchUser, userFromAuth } from './organization'
 import { estimatePortion } from './portions'
+import { createFeedback, feedbackAnalytics, feedbackInsights, listFeedback } from './feedback'
 import { atRiskStock, createSpecial, dishIdeas, listSpecials, patchSpecial } from './atRisk'
 
 /** Matches the API on any origin, e.g. `*\/api/v1/health`. */
@@ -362,6 +363,17 @@ export const handlers = [
     const body = (await request.json().catch(() => ({}))) as { status?: unknown }
     return respond(() => patchSpecial(Number(params.id), body), 200, 250)
   }),
+
+  http.get(route('/feedback'), ({ request }) => respond(() => listFeedback(query(request)), 200, 200)),
+
+  http.post(route('/feedback'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
+    return respond(() => createFeedback(body), 201, 300)
+  }),
+
+  http.get(route('/analytics/feedback'), ({ request }) => respond(() => feedbackAnalytics(periodFrom(query(request))), 200, 300)),
+
+  http.get(route('/feedback/insights'), ({ request }) => respond(() => feedbackInsights(periodFrom(query(request))), 200, 900)),
 
   http.get(route('/rescue/partners'), () => respond(() => rescuePartners(), 200, 150)),
 

@@ -40,7 +40,8 @@
     "portions": "Portion check",
     "portionsShort": "Portion",
     "users": "Users",
-    "useItUp": "Use it up"
+    "useItUp": "Use it up",
+    "feedback": "Customer feedback"
   },
   "role": {
     "label": "Role",
@@ -1085,5 +1086,92 @@
     "ideasMock": "In mock mode the ideas come from templates, not an AI model.",
     "ingredients_one": "1 ingredient",
     "ingredients_other": "{{count}} ingredients"
+  },
+  "feedback": {
+    "description": "Customer ratings per dish, what they complain about, and advice for management.",
+    "customerForm": "Customer rating page",
+    "starsLabel": "{{value}} of 5 stars",
+    "flat": "No change",
+    "vsPrevious": "Compared with the previous period",
+    "avgRating": "Average rating",
+    "count": "Ratings",
+    "previous": "Previous period: {{value}}",
+    "positive": "Positive",
+    "negative": "Negative",
+    "trend": "Rating over time",
+    "trendHint": "Average stars per week",
+    "weekOf": "Week of {{date}}",
+    "distribution": "Stars",
+    "topicsTitle": "What customers talk about",
+    "topicsHint": "Topics the model found in comments. Red is negative.",
+    "topicCounts_one": "1 comment ({{negative}} negative)",
+    "topicCounts_other": "{{count}} comments ({{negative}} negative)",
+    "dishesTitle": "Rating by dish",
+    "dishesHint": "Lowest rated first. Only dishes with 5 or more ratings in the period.",
+    "ratings_one": "1 rating",
+    "ratings_other": "{{count}} ratings",
+    "negativeShare": "{{value}} negative",
+    "readComments": "Read the comments",
+    "adviceTitle": "Advice for management (AI)",
+    "adviceSource": "From ratings {{from}} – {{to}}",
+    "noAdvice": "No advice for this period. Ratings are good or too few.",
+    "adviceNote": "Numbers (averages and counts) come from the database; the model summarizes the comments and writes the advice. Causes are “likely”, read from the comments, not certain.",
+    "adviceMock": "In mock mode the advice comes from rules and templates, not an AI model.",
+    "kind": {
+      "fix": "Fix",
+      "watch": "Watch",
+      "keep": "Keep"
+    },
+    "highPriority": "High priority",
+    "basedOn_one": "Based on 1 comment",
+    "basedOn_other": "Based on {{count}} comments",
+    "avgOf": "averaging {{value}} stars",
+    "linkedWaste_one": "Returned plates with its ingredients in the same period (1 entry):",
+    "linkedWaste_other": "Returned plates with its ingredients in the same period ({{count}} entries):",
+    "linkedWasteNote": "(Ingredients are shared with other dishes, so this is approximate.)",
+    "commentsTitle": "Comments",
+    "filterDish": "Dish",
+    "filterSentiment": "Sentiment",
+    "filterTopic": "Topic",
+    "allDishes": "All dishes",
+    "allSentiments": "All sentiments",
+    "allTopics": "All topics",
+    "noComments": "No ratings match these filters.",
+    "noComment": "No comment",
+    "loadMore": "Show more ({{shown}} of {{total}})",
+    "sentiment": {
+      "positive": "Positive",
+      "neutral": "Neutral",
+      "negative": "Negative"
+    },
+    "topic": {
+      "taste": "Taste",
+      "portion": "Portion size",
+      "temperature": "Temperature",
+      "price": "Price",
+      "wait": "Waiting",
+      "service": "Service",
+      "cleanliness": "Cleanliness"
+    },
+    "source": {
+      "app": "App",
+      "qr": "Table QR",
+      "import": "Imported"
+    }
+  },
+  "rate": {
+    "title": "How was your meal?",
+    "subtitle": "Your opinion helps us improve the food and waste less.",
+    "dish": "What did you have?",
+    "stars": "Your rating",
+    "starsRequired": "Pick a number of stars.",
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "For example: taste, size, temperature, waiting…",
+    "send": "Send rating",
+    "sending": "Sending…",
+    "thanks": "Thank you!",
+    "thanksBody": "We got your rating and will use it to improve.",
+    "another": "Rate another dish",
+    "privacy": "We don’t ask for your name or number. Your rating goes to the restaurant only."
   }
 }
