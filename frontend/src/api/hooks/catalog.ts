@@ -19,13 +19,13 @@ import type {
 
 /** Stock moves (purchases, counts, sales, imports) change inventory and every number built on it. */
 export function invalidateAfterStock(client: QueryClient) {
-  for (const key of ['inventory', 'ingredients', 'overview', 'consumption', 'purchasing', 'forecast', 'alerts', 'sales', 'menu-insights', 'reports', 'suppliers', 'budget', 'benchmarks', 'impact']) {
+  for (const key of ['inventory', 'ingredients', 'overview', 'consumption', 'purchasing', 'forecast', 'alerts', 'sales', 'menu-insights', 'reports', 'suppliers', 'budget', 'benchmarks', 'impact', 'use-it-up']) {
     void client.invalidateQueries({ queryKey: [key] })
   }
 }
 
 function invalidateMenu(client: QueryClient) {
-  for (const key of ['menu-items', 'menu-categories', 'menu-insights']) void client.invalidateQueries({ queryKey: [key] })
+  for (const key of ['menu-items', 'menu-categories', 'menu-insights', 'use-it-up']) void client.invalidateQueries({ queryKey: [key] })
 }
 
 export function useCreateIngredient() {
@@ -56,7 +56,10 @@ export function useCreateSales() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (body: SalesCreate) => api<{ created: number }>('/sales', { method: 'POST', body }),
-    onSuccess: () => invalidateAfterStock(client),
+    onSuccess: () => {
+      invalidateAfterStock(client)
+      void client.invalidateQueries({ queryKey: ['specials'] })
+    },
   })
 }
 

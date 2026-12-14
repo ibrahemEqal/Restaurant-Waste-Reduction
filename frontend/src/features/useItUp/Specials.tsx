@@ -24,7 +24,7 @@ export function TodaySpecials({ specials }: { specials: SpecialsQuery }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold text-ink">{t('useItUp.todaySpecials')}</h2>
+      <h2 className="text-lg font-semibold text-ink">{t('useItUp.openSpecials')}</h2>
       {specials.isPending ? (
         <Skeleton className="h-24 w-full" />
       ) : specials.isError ? (
@@ -49,7 +49,7 @@ export function TodaySpecials({ specials }: { specials: SpecialsQuery }) {
                     {s.discount_pct > 0 && <span className="text-xs text-success">−{formatPct(s.discount_pct, lang)}</span>}
                   </span>
                 </div>
-                <p className="text-sm text-muted">{t('useItUp.targetPlates', { count: s.target_portions })}</p>
+                <p className="text-sm text-muted">{formatDate(s.date, lang, { day: 'numeric', month: 'short' })} · {t('useItUp.targetPlates', { count: s.target_portions })}</p>
                 <Button size="sm" variant="secondary" className="self-start" disabled={end.isPending} onClick={() => end.mutate(s.id)}>
                   <CheckCircle2 className="size-4" aria-hidden />
                   {t('useItUp.endSpecial')}

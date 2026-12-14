@@ -52,6 +52,7 @@ export type Settings = {
   today: string
   data_range: Period
   data_sources: { seed: boolean; import: boolean; app: boolean }
+  demo_mode?: boolean
 }
 
 export type DemoResetResult = { status: 'ok'; seeded_at: string }
@@ -135,6 +136,7 @@ export type MenuItemCreate = {
   name: LocalizedText
   category: MenuCategory
   price: number
+  is_active?: boolean
   is_prepped: boolean
   usual_prep_qty?: number | null
   recipe: { ingredient_id: number; qty: number }[]
@@ -144,7 +146,7 @@ export type MenuItemCreate = {
 export type SalesGroupBy = 'day' | 'menu_item' | 'hour'
 export type SalesRow = { key: string; label: LocalizedText; qty: number; revenue: number }
 export type SalesSummary = { period: Period; group_by: SalesGroupBy; rows: SalesRow[]; totals: { qty: number; revenue: number } }
-export type SalesCreate = { sold_at?: string; lines: { menu_item_id: number; qty: number; unit_price?: number }[] }
+export type SalesCreate = { sold_at?: string; lines: { menu_item_id: number; qty: number; unit_price?: number; special_id?: number }[] }
 
 // ---------- 5. Waste ----------
 export type WasteEntry = {

@@ -6,10 +6,10 @@ import { useSyncExternalStore } from 'react'
  */
 export type Session = { token: string | null; branchId: number | null; customerToken: string | null }
 
-const TOKEN_KEY = 'waste.token'
-const BRANCH_KEY = 'waste.branch'
-/** The loyalty customer signed in on this device (customer app, F32). */
-const CUSTOMER_KEY = 'waste.customer'
+const mode = import.meta.env.VITE_API_MODE === 'live' ? 'live' : 'mock'
+const TOKEN_KEY = `waste.${mode}.token`
+const BRANCH_KEY = `waste.${mode}.branch`
+const CUSTOMER_KEY = `waste.${mode}.customer`
 
 function read(): Session {
   const branch = Number(localStorage.getItem(BRANCH_KEY))

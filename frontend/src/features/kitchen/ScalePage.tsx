@@ -1,7 +1,8 @@
 import { Scale, Trash2, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@/api/client'
+import { API_MODE, ApiClientError } from '@/api/client'
+import { useSettings } from '@/api/hooks/meta'
 import { useIngredients } from '@/api/hooks/inventory'
 import { useAssignReading, useDiscardReading, usePendingReadings, useSimulateReading } from '@/api/hooks/iot'
 import type { IotReading, WasteEntry, WasteReason, WasteStage } from '@/api/types'
@@ -98,6 +99,7 @@ export function ScalePage() {
   const lang = useLang()
   const readings = usePendingReadings()
   const simulate = useSimulateReading()
+  const settings = useSettings()
   const [logged, setLogged] = useState<WasteEntry | null>(null)
   const items = readings.data?.items ?? []
 
@@ -108,11 +110,13 @@ export function ScalePage() {
           <h1 className="text-2xl font-bold text-ink">{t('scale.title')}</h1>
           <p className="text-sm text-muted">{t('scale.subtitle')}</p>
         </div>
-        <Button variant="secondary" disabled={simulate.isPending} onClick={() => simulate.mutate(undefined)}>
+        {(API_MODE === 'mock' || settings.data?.demo_mode) && <Button variant="secondary" disabled={simulate.isPending} onClick={() => simulate.mutate(undefined)}>
           <Zap className="size-4" aria-hidden />
           {simulate.isPending ? t('scale.simulating') : t('scale.simulate')}
-        </Button>
+        </Button>}
       </div>
+
+      {simulate.isError && <ErrorState error={simulate.error} onRetry={() => simulate.mutate(undefined)} />}
 
       {logged && (
         <p role="status" className="rounded-[var(--radius-card)] border border-success/30 bg-success/10 p-3 text-sm text-ink">
