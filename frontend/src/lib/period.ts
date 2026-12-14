@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { useSettings } from '@/api/hooks/meta'
 import type { Period } from '@/api/types'
 
 /** Period presets in days. Every preset ends yesterday, the last complete day (contract default). */
@@ -25,6 +26,12 @@ export function presetPeriod(days: PeriodPreset, end = shiftDays(today(), -1)): 
   return { from: shiftDays(end, -(days - 1)), to: end }
 }
 
+/** End at the restaurant's last completed day when the server date is known. */
+export function usePresetPeriod(days: PeriodPreset): Period {
+  const { data } = useSettings()
+  return presetPeriod(days, data?.today ? shiftDays(data.today, -1) : undefined)
+}
+
 /** The page's period, kept in the URL (`?days=7`) so it survives reloads and is shared across pages. */
 export function usePeriod() {
   const [params, setParams] = useSearchParams()
@@ -40,7 +47,7 @@ export function usePeriod() {
       },
       { replace: true },
     )
-  return { preset, period: presetPeriod(preset), setPreset }
+  return { preset, period: usePresetPeriod(preset), setPreset }
 }
 
 /** Value for <input type="datetime-local">: "2026-12-07T13:20". */
