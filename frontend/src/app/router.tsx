@@ -29,6 +29,7 @@ const pages: Record<string, RouteObject['lazy']> = {
   '/benchmarks': () => import('@/features/benchmarks/BenchmarksPage').then((m) => ({ Component: m.BenchmarksPage })),
   '/branches': () => import('@/features/branches/BranchesPage').then((m) => ({ Component: m.BranchesPage })),
   '/users': () => import('@/features/users/UsersPage').then((m) => ({ Component: m.UsersPage })),
+  '/use-it-up': () => import('@/features/useItUp/UseItUpPage').then((m) => ({ Component: m.UseItUpPage })),
   '/portions': () => import('@/features/portions/PortionsPage').then((m) => ({ Component: m.PortionsPage })),
 }
 
