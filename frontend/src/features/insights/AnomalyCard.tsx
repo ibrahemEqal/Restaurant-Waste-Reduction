@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Lightbulb, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@/api/client'
@@ -91,9 +92,9 @@ export function AnomalyCard({ anomaly }: { anomaly: Anomaly }) {
           </Button>
         ))}
         {anomaly.recommendation_id !== null && (
-          <a href={`#rec-${anomaly.recommendation_id}`} className="ms-auto text-sm font-medium text-brand-600 underline-offset-2 hover:underline">
+          <Link to={`/insights?section=act#rec-${anomaly.recommendation_id}`} className="ms-auto text-sm font-medium text-brand-600 underline-offset-2 hover:underline">
             {t('insights.linkedRec')}
-          </a>
+          </Link>
         )}
       </div>
       {update.isError && (

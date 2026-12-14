@@ -50,6 +50,50 @@
     "complete": "Review completed",
     "inProgress": "Review in progress"
   },
+  "focused": {
+    "home": "Home",
+    "hero": "Less waste in your kitchen.",
+    "intro": "WASTE helps you see what gets thrown away, which stock differences need checking, and what to change before the next shift.",
+    "how": "How it works",
+    "demo": "Try the Juthoor demo",
+    "open": "Open workspace",
+    "demoNote": "The demo uses sample data.",
+    "steps": {
+      "record": {
+        "title": "Record what happens",
+        "body": "Log purchases, stock counts, sales and waste. Recipes tell WASTE how much of each ingredient a dish should use."
+      },
+      "understand": {
+        "title": "Check stock differences",
+        "body": "Compare usage based on sales and recipes with what left inventory. If there’s a gap, review counts, recipes and portion sizes."
+      },
+      "act": {
+        "title": "Plan the next shift",
+        "body": "Check what’s expiring, choose a prep or purchasing recommendation, and follow waste costs in your reports."
+      }
+    },
+    "exampleTitle": "A kitchen example",
+    "example": "If pizza dough is discarded after service, log the quantity. You can see what it cost in the waste log and use past sales to plan prep for the next shift.",
+    "report": "Waste summary",
+    "reportView": {
+      "summary": "Summary",
+      "trend": "Trend over time",
+      "reasons": "Waste reasons",
+      "metrics": "More metrics"
+    },
+    "insights": "Recommendations and follow-up",
+    "insightsView": {
+      "recommendations": "Recommendations",
+      "followUp": "Follow-up",
+      "anomalies": "Anomalies",
+      "patterns": "Waste patterns"
+    },
+    "firstRecommendation": "Start with this recommendation",
+    "showOne": "Show one recommendation",
+    "showAll": "Show all recommendations",
+    "recommendationDetails": "Recommendation details",
+    "missingRecommendation": "The recommendation linked to this finding is unavailable."
+  },
   "journey": {
     "nav": {
       "today": "Today",

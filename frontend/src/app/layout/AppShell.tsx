@@ -61,10 +61,10 @@ function WorkflowNav({ mobile = false }: { mobile?: boolean }) {
                 aria-current={active ? (pathname === item.path ? 'page' : 'location') : undefined}
                 className={cn(
                   mobile ? 'mx-1 my-1 flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs sm:text-sm'
-                    : 'flex min-h-12 items-center gap-3 rounded-lg px-3 text-base focus-visible:outline-cream-500',
+                    : 'flex min-h-12 items-center gap-3 rounded-lg px-3 text-base',
                   active
-                    ? mobile ? 'bg-brand-100 font-semibold text-brand-900' : 'bg-brand-700 font-semibold text-cream-50'
-                    : mobile ? 'text-muted hover:bg-cream-100' : 'text-cream-300 hover:bg-brand-700/60',
+                    ? mobile ? 'bg-brand-100 font-semibold text-brand-900' : 'bg-brand-100 font-semibold text-brand-900'
+                    : mobile ? 'text-muted hover:bg-cream-100' : 'text-muted hover:bg-brand-50',
                 )}
               >
                 <item.icon className="size-5 shrink-0" aria-hidden />
@@ -88,14 +88,17 @@ function ManagerShell() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-3">
         {t('journey.skip')}
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-8 bg-brand-800 p-5 lg:flex print:hidden!">
-        <Brand />
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col gap-8 border-e border-line bg-surface p-5 lg:flex print:hidden!">
+        <Link to="/" className="inline-flex items-center gap-3 rounded-lg font-bold text-brand-900" aria-label={t('focused.home')}>
+          <img src="/logo.png" alt="" className="size-10 rounded-lg" />
+          <span>WASTE</span>
+        </Link>
         <WorkflowNav />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-cream-50 px-4 md:px-8 print:hidden">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface px-4 md:px-8 print:hidden">
           <div className="flex min-h-14 items-center gap-2">
-            <Link to="/" className="flex min-h-11 shrink-0 items-center lg:hidden" aria-label={t('app.name')}>
+            <Link to="/" className="flex min-h-11 shrink-0 items-center lg:hidden" aria-label={t('focused.home')}>
               <img src="/logo.png" alt="" className="size-8 rounded-lg" />
             </Link>
             <BranchSwitcher className="hidden w-44 md:flex" />

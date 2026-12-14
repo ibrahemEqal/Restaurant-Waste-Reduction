@@ -96,7 +96,7 @@ export const availableRoute = (path: string) => API_MODE === 'mock' || !demoRout
 export const allNavItems: NavItem[] = [...managerTools, ...kitchenNav]
 
 export const workflow = [
-  { path: '/', key: 'today', icon: CalendarDays, groups: [] },
+  { path: '/today', key: 'today', icon: CalendarDays, groups: [] },
   {
     path: '/understand', key: 'understand', icon: Search,
     groups: [

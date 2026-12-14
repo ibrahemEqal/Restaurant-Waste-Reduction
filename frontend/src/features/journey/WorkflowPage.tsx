@@ -28,12 +28,12 @@ export function WorkflowPage() {
                 {items.map((item) => (
                   <li key={item.path}>
                     <Link
-                      to={item.path === '/insights' && section.key !== 'understand' ? `${item.path}?section=${section.key}` : item.path}
+                      to={item.path === '/insights' ? `${item.path}?section=${section.key}` : item.path}
                       className="flex h-full min-h-24 items-start gap-3 rounded-[var(--radius-card)] border border-line bg-surface p-4 hover:border-brand-600 hover:bg-brand-50"
                     >
                       <item.icon className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold">{t(item.labelKey)}</div>
+                        <div className="font-semibold">{item.path === '/insights' ? t('focused.insightsView.' + (section.key === 'understand' ? 'anomalies' : section.key === 'results' ? 'followUp' : 'recommendations')) : t(item.labelKey)}</div>
                         <p className="mt-1 text-sm text-muted">{t(`journey.tool.${item.path.slice(1)}`)}</p>
                       </div>
                       <ChevronLeft className="mt-1 size-4 shrink-0 text-brand-700 ltr:rotate-180" aria-hidden />
