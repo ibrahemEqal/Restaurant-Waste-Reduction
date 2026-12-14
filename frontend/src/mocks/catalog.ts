@@ -195,7 +195,7 @@ export function createMenuItem(body: Partial<MenuItemCreate>): MenuItem {
     name: { ar: body.name.ar.trim(), en: body.name.en.trim() },
     category: body.category,
     price: positive(body.price, 'price'),
-    is_active: true,
+    is_active: body.is_active ?? true,
     is_prepped: Boolean(body.is_prepped),
     usual_prep_qty: body.is_prepped && body.usual_prep_qty ? Math.round(positive(body.usual_prep_qty, 'usual_prep_qty')) : null,
     recipe: recipeLines(body.recipe),

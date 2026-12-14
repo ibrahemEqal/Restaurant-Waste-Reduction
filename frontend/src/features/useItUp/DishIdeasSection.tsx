@@ -2,7 +2,7 @@ import { Bot, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { API_MODE } from '@/api/client'
-import { useCreateMenuItem, usePatchMenuItem } from '@/api/hooks/catalog'
+import { useCreateMenuItem } from '@/api/hooks/catalog'
 import { useDishIdeas } from '@/api/hooks/useItUp'
 import type { DishIdea } from '@/api/proposed'
 import { Money, Qty } from '@/components/common/Money'
@@ -26,7 +26,7 @@ export function DishIdeasSection({ ingredientIds }: { ingredientIds: number[] })
           <h2 className="text-lg font-semibold text-ink">{t('useItUp.ideasTitle')}</h2>
           <p className="text-sm text-muted">{t('useItUp.ideasDescription')}</p>
         </div>
-        <Button variant="secondary" disabled={ideas.isPending} onClick={() => ideas.mutate({ ingredient_ids: ingredientIds.slice(0, 3) })}>
+        <Button variant="secondary" disabled={ideas.isPending} onClick={() => ideas.mutate({ ingredient_ids: [...new Set(ingredientIds)].slice(0, 3) })}>
           <Bot className="size-4" aria-hidden />
           {ideas.isPending ? t('useItUp.thinking') : ideas.data ? t('useItUp.moreIdeas') : t('useItUp.getIdeas')}
         </Button>
@@ -52,7 +52,6 @@ function IdeaCard({ idea }: { idea: DishIdea }) {
   const { t } = useTranslation()
   const lang = useLang()
   const create = useCreateMenuItem()
-  const hide = usePatchMenuItem()
   const [added, setAdded] = useState(false)
 
   const addDraft = () =>
@@ -62,10 +61,11 @@ function IdeaCard({ idea }: { idea: DishIdea }) {
         category: idea.category,
         price: idea.suggested_price,
         is_prepped: false,
+        is_active: false,
         recipe: idea.recipe.map((l) => ({ ingredient_id: l.ingredient.id, qty: l.qty })),
       },
       // A draft stays hidden from the menu until the chef has tried it.
-      { onSuccess: (item) => hide.mutate({ id: item.id, is_active: false }, { onSuccess: () => setAdded(true) }) },
+      { onSuccess: () => setAdded(true) },
     )
 
   return (
@@ -104,8 +104,8 @@ function IdeaCard({ idea }: { idea: DishIdea }) {
             <dd className="tabular font-semibold text-ink">{formatPct(idea.food_cost_pct, lang)}</dd>
           </div>
         </dl>
-        <FormFeedback success={null} error={create.error ?? hide.error} />
-        <Button size="sm" variant="secondary" disabled={added || create.isPending || hide.isPending} onClick={addDraft}>
+        <FormFeedback success={null} error={create.error} />
+        <Button size="sm" variant="secondary" disabled={added || create.isPending} onClick={addDraft}>
           <Plus className="size-4" aria-hidden />
           {added ? t('useItUp.addedDraft') : t('useItUp.addDraft')}
         </Button>

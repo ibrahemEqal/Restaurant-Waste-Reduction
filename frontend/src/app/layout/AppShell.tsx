@@ -12,7 +12,7 @@ import { RoleSwitch } from '@/components/common/RoleSwitch'
 import { UserMenu } from '@/components/common/UserMenu'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { kitchenNav, managerNav } from '../nav'
+import { availableRoute, kitchenNav, managerNav } from '../nav'
 import { useRole } from '../role'
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -31,7 +31,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation()
   const { isOwner } = useRole()
-  const groups = managerNav.map((g) => ({ ...g, items: g.items.filter((item) => !item.ownerOnly || isOwner) }))
+  const groups = managerNav.map((g) => ({ ...g, items: g.items.filter((item) => availableRoute(item.path) && (!item.ownerOnly || isOwner)) })).filter((g) => g.items.length > 0)
   return (
     <nav className="flex flex-col gap-6" aria-label={t('nav.dashboard')}>
       {groups.map((group) => (
@@ -152,8 +152,8 @@ function KitchenShell() {
         aria-label={t('role.kitchen')}
         className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface"
       >
-        <ul className="mx-auto grid max-w-2xl grid-cols-5">
-          {kitchenNav.map((item) => (
+        <ul className="mx-auto flex max-w-2xl justify-evenly">
+          {kitchenNav.filter((item) => availableRoute(item.path)).map((item) => (
             <li key={item.path}>
               <NavLink
                 to={item.path}

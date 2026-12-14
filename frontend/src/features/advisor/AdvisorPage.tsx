@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { DataBlock } from './DataBlock'
 import { SourceChips } from './SourceChips'
 
-type Message = { id: number; role: 'user'; text: string } | { id: number; role: 'assistant'; reply: AdvisorResponse }
+type Message = { id: number; role: 'user'; text: string } | { id: number; role: 'assistant'; reply: AdvisorResponse } | { id: number; role: 'error'; text: string }
 
 function QuestionChips({ questions, onPick, disabled }: { questions: string[]; onPick: (q: string) => void; disabled: boolean }) {
   return (
@@ -60,6 +60,10 @@ export function AdvisorPage() {
           setConversationId(reply.conversation_id)
           setMessages((m) => [...m, { id: m.length, role: 'assistant', reply }])
         },
+        onError: (error) => {
+          const text = error instanceof ApiClientError ? error.userMessage(lang) : t('common.error')
+          setMessages((m) => [...m, { id: m.length, role: 'error', text }])
+        },
       },
     )
   }
@@ -85,7 +89,7 @@ export function AdvisorPage() {
         description={t('advisor.description')}
         actions={
           messages.length > 0 && (
-            <Button variant="secondary" size="sm" onClick={reset}>
+            <Button variant="secondary" size="sm" onClick={reset} disabled={chat.isPending}>
               <Plus className="size-4" aria-hidden />
               {t('advisor.newChat')}
             </Button>
@@ -115,6 +119,10 @@ export function AdvisorPage() {
                   {m.text}
                 </div>
               </li>
+            ) : m.role === 'error' ? (
+              <li key={m.id} role="alert" className="rounded-[var(--radius-control)] border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+                {m.text}
+              </li>
             ) : (
               <li key={m.id} className="flex gap-2">
                 <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-cream-100 text-brand-800">
@@ -138,12 +146,6 @@ export function AdvisorPage() {
             </li>
           )}
         </ol>
-
-        {chat.isError && (
-          <p role="alert" className="rounded-[var(--radius-control)] border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
-            {chat.error instanceof ApiClientError ? chat.error.userMessage(lang) : t('common.error')}
-          </p>
-        )}
 
         {followUps.length > 0 && !chat.isPending && (
           <div className="flex flex-col gap-2">

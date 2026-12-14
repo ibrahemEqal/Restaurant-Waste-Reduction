@@ -1,7 +1,7 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { PlaceholderPage } from '@/features/placeholder/PlaceholderPage'
 import { AppShell } from './layout/AppShell'
-import { allNavItems } from './nav'
+import { allNavItems, availableRoute } from './nav'
 
 // Built pages load on demand so charts and forms stay out of the first download.
 const pages: Record<string, RouteObject['lazy']> = {
@@ -47,16 +47,18 @@ const extraRoutes: RouteObject[] = [
 const pageRoutes: RouteObject[] = allNavItems
   .filter((item, i, all) => item.path !== '/' && all.findIndex((x) => x.path === item.path) === i)
   .map((item) => {
+    if (!availableRoute(item.path)) return { path: item.path.slice(1), element: <Navigate to="/" replace /> }
     const lazy = pages[item.path]
     return lazy ? { path: item.path.slice(1), lazy } : { path: item.path.slice(1), element: <PlaceholderPage item={item} /> }
   })
 
 export const router = createBrowserRouter([
   // Full-screen pages outside the app shell.
-  { path: '/login', lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })) },
-  { path: '/rate', lazy: () => import('@/features/feedback/RatePage').then((m) => ({ Component: m.RatePage })) },
-  // The customer's loyalty app (F32): no staff shell, no staff sign-in.
-  { path: '/c', lazy: () => import('@/features/customer/CustomerApp').then((m) => ({ Component: m.CustomerApp })) },
+  ...([
+    { path: '/login', lazy: () => import('@/features/auth/LoginPage').then((m) => ({ Component: m.LoginPage })) },
+    { path: '/rate', lazy: () => import('@/features/feedback/RatePage').then((m) => ({ Component: m.RatePage })) },
+    { path: '/c', lazy: () => import('@/features/customer/CustomerApp').then((m) => ({ Component: m.CustomerApp })) },
+  ] satisfies RouteObject[]).filter((route) => availableRoute(route.path)),
   { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',
@@ -64,7 +66,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
       ...pageRoutes,
-      ...extraRoutes,
+      ...extraRoutes.filter((route) => availableRoute('/' + route.path)),
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
 ])
