@@ -31,7 +31,7 @@ export function LoginPage() {
   const valid = email.trim() !== '' && password !== ''
 
   const signIn = (creds: { email: string; password: string }) =>
-    login.mutate(creds, { onSuccess: (res) => void navigate(res.user.role === 'kitchen' ? '/kitchen' : '/') })
+    login.mutate(creds, { onSuccess: (res) => void navigate(res.user.role === 'kitchen' ? '/kitchen' : '/dashboard') })
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-brand-800 p-4">
@@ -84,7 +84,7 @@ export function LoginPage() {
             </div>
           </div>
         )}
-        <Link to="/" className="text-center text-xs text-muted underline-offset-2 hover:text-ink hover:underline">
+        <Link to="/dashboard" className="text-center text-xs text-muted underline-offset-2 hover:text-ink hover:underline">
           {t('auth.skip')}
         </Link>
       </Card>

@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, redirect, type LoaderFunction, type RouteObject } from 'react-router'
 import { PlaceholderPage } from '@/features/placeholder/PlaceholderPage'
 import { AppShell } from './layout/AppShell'
 import { allNavItems, availableRoute } from './nav'
 
 // Built pages load on demand so charts and forms stay out of the first download.
 const pages: Record<string, RouteObject['lazy']> = {
+  '/dashboard': () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })),
   '/inventory': () => import('@/features/inventory/InventoryPage').then((m) => ({ Component: m.InventoryPage })),
   '/waste': () => import('@/features/waste/WastePage').then((m) => ({ Component: m.WastePage })),
   '/consumption': () => import('@/features/consumption/ConsumptionPage').then((m) => ({ Component: m.ConsumptionPage })),
@@ -45,12 +46,14 @@ const extraRoutes: RouteObject[] = [
 
 // Pages not built yet render a placeholder naming their plan task.
 const pageRoutes: RouteObject[] = allNavItems
-  .filter((item, i, all) => item.path !== '/' && all.findIndex((x) => x.path === item.path) === i)
+  .filter((item, i, all) => all.findIndex((x) => x.path === item.path) === i)
   .map((item) => {
-    if (!availableRoute(item.path)) return { path: item.path.slice(1), element: <Navigate to="/" replace /> }
+    if (!availableRoute(item.path)) return { path: item.path.slice(1), element: <Navigate to="/dashboard" replace /> }
     const lazy = pages[item.path]
     return lazy ? { path: item.path.slice(1), lazy } : { path: item.path.slice(1), element: <PlaceholderPage item={item} /> }
   })
+
+const dashboardRedirect: LoaderFunction = ({ request }) => redirect('/dashboard' + new URL(request.url).search)
 
 export const router = createBrowserRouter([
   // Full-screen pages outside the app shell.
@@ -59,15 +62,17 @@ export const router = createBrowserRouter([
     { path: '/rate', lazy: () => import('@/features/feedback/RatePage').then((m) => ({ Component: m.RatePage })) },
     { path: '/c', lazy: () => import('@/features/customer/CustomerApp').then((m) => ({ Component: m.CustomerApp })) },
   ] satisfies RouteObject[]).filter((route) => availableRoute(route.path)),
-  { path: '/welcome', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
+  { path: '/welcome', element: <Navigate to="/" replace /> },
+  { path: '/', lazy: () => import('@/features/landing/LandingPage').then((m) => ({ Component: m.LandingPage })) },
   {
     path: '/',
     Component: AppShell,
     children: [
-      { index: true, lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
+      { path: 'today', loader: dashboardRedirect },
+      { path: 'overview', loader: dashboardRedirect },
       ...pageRoutes,
       ...extraRoutes.filter((route) => availableRoute('/' + route.path)),
-      { path: '*', element: <Navigate to="/" replace /> },
+      { path: '*', element: <Navigate to="/dashboard" replace /> },
     ],
   },
 ])

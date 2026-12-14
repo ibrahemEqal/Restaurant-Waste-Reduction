@@ -49,7 +49,7 @@ export const managerNav: NavGroup[] = [
   {
     labelKey: 'nav.groups.overview',
     items: [
-      { path: '/', labelKey: 'nav.dashboard', icon: LayoutDashboard, task: 'FE-1.1' },
+      { path: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, task: 'FE-1.1' },
       { path: '/alerts', labelKey: 'nav.alerts', icon: Bell, task: 'FE-5.5' },
       { path: '/insights', labelKey: 'nav.insights', icon: Lightbulb, task: 'FE-2.2' },
       { path: '/reports', labelKey: 'nav.reports', icon: FileText, task: 'FE-5.6' },
