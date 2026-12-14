@@ -55,6 +55,9 @@ Priorities: **P0** must ship for the demo. **P1** ships right after P0. **P2** i
 | F20 | Waste benchmarking against cited reference ranges | P2 | §5, §13 | New `GET /analytics/benchmarks` |
 | F28 | Multi-branch: branch switcher, per-branch analytics, branch comparison | P2 | §5 | Optional `branch_id` on every list/analytics call |
 | F29 | Users & roles (manager / kitchen / owner) with simple sign-in | P2 | §6 | Replaces the role switch when on |
+| F30 | Use it up: dishes and daily specials from at-risk stock (expiring soon, large qty); AI ideas for new dishes | P2 | F1, F6 | New `/recommendations/use-it-up`, `/specials` |
+| F31 | Customer feedback AI: ratings per dish, sentiment and topics, advice for management | P2 | F7 | New `/feedback*`; numbers from SQL, LLM summarizes |
+| F32 | Loyalty card: customer app (card, points, rewards, specials, feedback) + management pages | P2 | – | New `/loyalty*`; bonus points on specials and feedback |
 | F16 | Computer-vision portion check (photo → estimated portion vs recipe) — prototype | P2 | F10 | Clearly labeled experimental; estimate + confidence |
 
 ## 4. User stories and acceptance criteria (P0/P1)
@@ -164,6 +167,19 @@ Priorities: **P0** must ship for the demo. **P1** ships right after P0. **P2** i
 
 ### F16 Portion check (P2, prototype)
 - Upload or take a photo of a plated dish; see estimated portion weight vs recipe with a confidence level and an "experimental" label.
+
+### F30 Use it up (P2)
+- See ingredients that expire within N days with their qty and value; for each, menu items that use it, ranked by at-risk value used, with the portions needed vs forecast sales.
+- Make a dish today's special (optional discount); kitchen sees today's specials; after it ends, see kg and ₪ saved.
+- Ask for AI ideas for a new dish using only available stock; cost and price come from SQL; labelled "idea, chef to test".
+
+### F31 Customer feedback AI (P2)
+- Customers rate a dish 1–5 with an optional comment. Manager sees average, count, distribution and trend per dish, topics and filtered comments.
+- AI advice per dish cites how many comments support it, quotes them, and shows the period. Links to waste where relevant ("portion too big" + high plate waste).
+
+### F32 Loyalty card (P2)
+- Customer signs up with phone + name (consent), gets a QR card, earns 1 point per ₪, double points on specials, points for feedback; tiers bronze / silver / gold; redeems rewards at the cashier.
+- Manager sees members, active rate, repeat rate, points issued / redeemed and the ₪ liability; edits rewards and rules; cashier screen to earn and redeem.
 
 ## 5. Non-functional
 - Arabic first, full RTL; English LTR. Language toggle persists.
